@@ -51,7 +51,7 @@
 | 분류 | 기술 |
 |------|------|
 | Frontend | Ex) React, TypeScript |
-| Backend | Ex) Spring Boot, Spring Batch |
+| Backend | Ex) Spring Boot |
 | DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
 | AI | Ex) RAG model, LLM, ~~ API |
 
