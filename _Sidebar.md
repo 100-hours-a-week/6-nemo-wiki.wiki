@@ -1,5 +1,6 @@
 🏠 Home
 - [홈 (Home)](./Home)
+- [비전 (Vision)](./Vision)
 
 👥 챕터(Chapter)
 - [프론트엔드 위키 (Frontend Wiki)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/Frontend-Wiki)
@@ -15,4 +16,3 @@
 🧾 회고 / Review
 - [리뷰 (Review)](./Review)
 - [회고 (Retrospect)](./Retrospect)
-- [비전 (Vision)](./Vision)
