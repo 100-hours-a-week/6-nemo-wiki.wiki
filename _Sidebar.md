@@ -6,6 +6,7 @@
 - [프론트엔드 위키 (Frontend Wiki)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/Frontend-Wiki)
 - [백엔드 위키 (Backend Wiki)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/Backend-Wiki)
 - [인공지능 위키 (AI Wiki)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/AI-Wiki)
+- [클라우드 위키 (Cloud Wiki)] (https://github.com/100-hours-a-week/6-nemo-wiki/wiki/Cloud-Wiki)
 
 🗓️ 계획(Plan)
 - [스프린트 백로그 (Sprint Backlog)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/Sprint%E2%80%90Backlog)
