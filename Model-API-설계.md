@@ -143,5 +143,5 @@ use_ai_curriculum이 `false`일 경우 "curriculum"은 생략되거나 `null`로
 
 AI 서버: GPT 호출 및 추론 결과 반환
 
-모델: OpenAI GPT-3.5 API 사용 **(모델 아직 미정)**
+모델: Gemini-2.0-flash / Gemini-1.5-flash-8b
 
