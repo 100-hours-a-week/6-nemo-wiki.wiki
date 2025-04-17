@@ -53,7 +53,7 @@ API로 분리하면 유지보수, 확장성, 역할 분담 모두 용이해진�
   ]
 }
 ```
-use_ai_curriculum이 false일 경우 "curriculum"은 생략되거나 null로 반환.
+use_ai_curriculum이 `false`일 경우 "curriculum"은 생략되거나 `null`로 반환.
 <br>
 
 ### 실패
