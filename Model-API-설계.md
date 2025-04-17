@@ -74,6 +74,8 @@ use_ai_curriculum이 false일 경우 "curriculum"은 생략되거나 null로 반
 ```
 <br>
 
+---
+
 ### 2. `/generate-schedule` **(작성 진행 중)**
 지난 활동 및 고정 일정을 참고하여 이번 주 일정 추천
 
