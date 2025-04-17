@@ -16,7 +16,6 @@ API로 분리하면 유지보수, 확장성, 역할 분담 모두 용이해진�
 |------------|------|
 | `POST /generate-group-intro` | 모임명, 목적, 카테고리를 입력받아 소개글, 한 줄 소개, 커리큘럼을 생성 |
 | `POST /generate-schedule` | 지난 활동 정보 및 고정 요일/시간을 바탕으로 다음 일정 자동 추천 |
-| `POST /analyze-review` | 후기 텍스트, 별점, 인증 사진을 분석해 점수화하고 맞춤형 정렬 기준 제공 |
 
 <br>
 
@@ -96,34 +95,6 @@ use_ai_curriculum이 `false`일 경우 "curriculum"은 생략되거나 `null`로
   "date": "2025-04-17",
   "time": "19:00",
   "description": "이번 주에는 딥러닝 개념을 학습하고 실습을 진행합니다."
-}
-```
-<br>
-
-
-
-### 3. `/analyze-review`
-후기글, 별점, 사진을 바탕으로 모임 평가 및 개인 맞춤 정렬 점수 반환
-
-#### 📥 요청 형식
-```json
-{
-  "group_id": "dl-study-001",
-  "user_id": "user_123",
-  "review_text": "정말 유익한 시간이었어요!",
-  "rating": 4.5,
-  "image_url": "https://.../review.jpg"
-}
-```
-
-#### 📤 응답 형식
-```json
-{
-  "review_score": 92,
-  "detected_participants": 5,
-  "detected_time": "19:00",
-  "detected_date": "2025-04-10",
-  "personal_rank_score": 87
 }
 ```
 <br>
