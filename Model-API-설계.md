@@ -29,9 +29,13 @@ API로 분리하면 유지보수, 확장성, 역할 분담 모두 용이해진�
 #### 📥 요청 형식 (JSON)
 ```json
 {
-  "group_name": "딥러닝 스터디",
-  "goal": "딥러닝 책 완독",
-  "category": "AI/프로그래밍"
+  "group_name": "GPT 실습 스터디",
+  "category": "AI",
+  "goal": "생성형 AI 도구를 학습하고 활용한다",
+  "duration_weeks": 4,
+  "is_public": true,
+  "auto_accept": false,
+  "use_ai_curriculum": true
 }
 ```
 
@@ -39,13 +43,33 @@ API로 분리하면 유지보수, 확장성, 역할 분담 모두 용이해진�
 #### 📤 응답 형식 (JSON)
 ```json
 {
-  "one_line_intro": "딥러닝을 함께 배우는 실전 중심의 스터디!",
-  "description": "이 모임은 딥러닝 기초부터 실전 예제까지 함께 학습하는 AI 입문자를 위한 스터디입니다.",
-  "curriculum": [
-    "1주차: 딥러닝 개요 및 환경 구축",
-    "2주차: 퍼셉트론과 MLP 이해",
-    "3주차: CNN 기본 구조 실습"
+    "short_intro": "GPT 실습 중심의 AI 스터디입니다.",
+    "detailed_intro": "이 모임은 생성형 AI(GPT)를 실제로 활용해보며, 실습 위주의 커리큘럼을 통해 실력을 키우는 것을 목표로 합니다. AI 초보자도 쉽게 따라올 수 있도록 구성됩니다.",
+    "curriculum": [
+      "1주차: 생성형 AI 개요 및 GPT 사용법",
+      "2주차: 프롬프트 엔지니어링 실습",
+      "3주차: LangChain 도구 실습",
+      "4주차: GPT 기반 미니 프로젝트"
   ]
+}
+```
+use_ai_curriculum이 false일 경우 "curriculum"은 생략되거나 null로 반환.
+<br>
+
+### 실패
+- `400 Bad Request`: 잘못된 입력값
+```json
+{
+  "message": "invalid_input",
+  "data": null
+}
+```
+
+- `500 Internal Server Error`: 서버 내부 오류
+```json
+{
+  "message": "generation_failed",
+  "data": null
 }
 ```
 <br>
@@ -73,6 +97,8 @@ API로 분리하면 유지보수, 확장성, 역할 분담 모두 용이해진�
 }
 ```
 <br>
+
+
 
 ### 3. `/analyze-review`
 후기글, 별점, 사진을 바탕으로 모임 평가 및 개인 맞춤 정렬 점수 반환
