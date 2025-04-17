@@ -8,38 +8,46 @@ https://www.erdcloud.com/d/JjAuyQcS23p8BiKvK
 https://www.notion.so/1d5e6294970680d2b81df44717e25568
 
 
-### ERD 설계
+### ERD 설계 (4.17)
 
-<img width="1241" alt="image" src="https://github.com/user-attachments/assets/9eac47d6-3008-4d6c-a616-238d71a534dc" />
+<img width="1014" alt="image" src="https://github.com/user-attachments/assets/d313b8ec-aeab-4afb-9e77-e0ad25ec0deb" />
 
 
 ## 테이블 요약
 
-### 📘 1. Users (회원)
+### 📘 1. users (회원)
 
 - id
 - email
 - name
 - status
-- create_date
-- delete_date
+- create_at
+- delete_at
 
 ---
 
-### 📘 2. UsersToken (회원 토큰)
+### 📘 2. user_token (회원 토큰)
 
 - id
+- user_id
 - access_token
 - refresh_token
 - device_info
 - created_at
 - expired_at
 - revoked
-- user_id
 
 ---
 
-### 📘 3. Nemo (네모)
+### 📘 3. user_preferences (사용자 관심분야)
+
+- user_id
+- interest
+- purpose
+
+---
+
+### 📘 4. groups (모임)
 
 - id
 - name
@@ -47,19 +55,14 @@ https://www.notion.so/1d5e6294970680d2b81df44717e25568
 - num_user
 - visible
 - status
-
----
-
-### 📘 4. NemoDetail (네모 상세 정보)
-
-- id
 - max_user
 - intro_detail
 
 ---
 
-### 📘 5. NemoUsers (네모에 가입한 회원)
+### 📘 5. groups_participants (모임 가입 회원)
 
+- id
 - user_id
 - nemo_id
 - role
@@ -67,40 +70,42 @@ https://www.notion.so/1d5e6294970680d2b81df44717e25568
 
 ---
 
-### 📘 6. Schedules (네모 내의 일정)
+### 📘 6. groups_schedules (모임 내 일정)
 
 - id
+- group_id
 - title
 - start_date
 - end_date
 - location
 - max_member
-- nemo_id
 
 ---
 
-### 📘 7. ScheduleParticipants (일정에 참여한 회원)
+### 📘 7. schedules_participants (일정 참여 회원)
 
+- id
 - schedule_id
 - user_id
+- status
 
 ---
 
-### 📘 8. Tags (해시 태그)
+### 📘 8. hashtags (해시 태그)
 
 - id
 - tag
 
 ---
 
-### 📘 9. NemoTags (네모에서 사용중인 해시태그)
+### 📘 9. groups_hashtags (모임 해시 태그)
 
 - tag_id
 - nemo_id
 
 ---
 
-### 📘 10. SendMessage (메세지 발송)
+### 📘 10. pending_messages (발송 예정 메시지)
 
 - id
 - user_id
@@ -113,28 +118,14 @@ https://www.notion.so/1d5e6294970680d2b81df44717e25568
 
 ---
 
-### 📘 11. Notification (웹사이트 내 알림)
+### 📘 11. message_logs (메시지 발송 로그)
 
 - id
-- notice_category
-- title
-- notice_simple
+- message_id
+- user_id
 - content
-- user_id
-
----
-
-### 📘 12. PushNotificationConsent (푸쉬알림설정)
-
-- user_id
-- notice_schedule
-- notice_event
-- notice_send_kakao
-
----
-
-### 📘 13. Reviews (후기)
-
-- user_id
-- schedule_id
-- content
+- status
+- error_code
+- error_message
+- sent_at
+- create_at
