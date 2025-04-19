@@ -79,11 +79,10 @@
 
 1. **기능 개발** → `feature/*` → `develop`
 2. **개발 통합/테스트** → `develop`
-3. **~~릴리즈 준비** → `release/*` → `main`~~
-4. **운영 버그 긴급 수정** → `hotfix/*` → `main` + `develop`
-5. **버그 수정 (개발 중)** → `bugfix/*` → `develop`
+3. **운영 버그 긴급 수정** → `hotfix/*` → `main` + `develop`
+4. **버그 수정 (개발 중)** → `bugfix/*` → `develop`
 
-✅ `release/*` 브랜치를 생략하는 이유:
+✅ 기존 GitFlow 브랜츠와 다르게 현재 전략에서는 `release/*` 브랜치를 생략하는 이유:
 
 - `develop` 브랜치 자체가 **기능 통합 + 테스트용**으로 쓰이기 때문에, 별도로 `release/*` 브랜치를 만들어 QA나 문서 작업을 하지 않아도 될 것 같다고 판단.
 
