@@ -1,6 +1,18 @@
 ## 1. CI 도입 개요
 
-### **1-1. 도입 필요성 및 적용 이유**
+### **1-1. GitHub 도입 과정**
+
+- 기존에는 **로컬 개발 → scp → 서버 복사** 방식으로 배포했기 때문에 버전 이력이 단절되고, 코드 리뷰나 롤백이 어려움
+- GitHub 도입을 통해 다음과 같은 구조로 개선:
+    - **중앙화된 버전 관리**: 팀원 간 작업 내역 통합 가능
+    - **브랜치 전략 수립**: feature/release/hotfix 전략으로 병렬 개발
+    - **워크플로우 기반 자동화 연동**: GitHub Actions를 통한 CI 자동화 구성 용이
+    - **배포 이력 추적 및 롤백 가능**: GitHub commit log 기준으로 언제든지 이전 버전으로 복원 가능
+
+> → GitHub는 단순 저장소가 아닌, 개발 흐름을 통합하고 자동화 기반 CI의 중심으로 활용 가능하다는 점에서 선택됨
+> 
+
+### **1-2. CI 도입 필요성 및 적용 이유**
 
 **✅ 평가자 관점**
 
@@ -39,7 +51,7 @@
 
 ---
 
-### **1-2. 도입 전략 (GitHub Actions 활용)**
+### **1-3. CI 도입 전략 (GitHub Actions 활용)**
 
 **🔍 주요 도구 비교**
 
@@ -63,24 +75,32 @@
 
 ## 2. 파이프라인 설계 및 구성
 
-### **2-1. 주요 흐름 요약**
+### **2-1. GitFlow 브랜치 전략**
 
 1. **기능 개발** → `feature/*` → `develop`
 2. **개발 통합/테스트** → `develop`
-3. **릴리즈 준비** → `release/*` → `main`
+3. **~~릴리즈 준비** → `release/*` → `main`~~
 4. **운영 버그 긴급 수정** → `hotfix/*` → `main` + `develop`
 5. **버그 수정 (개발 중)** → `bugfix/*` → `develop`
 
+✅ `release/*` 브랜치를 생략하는 이유:
+
+- `develop` 브랜치 자체가 **기능 통합 + 테스트용**으로 쓰이기 때문에, 별도로 `release/*` 브랜치를 만들어 QA나 문서 작업을 하지 않아도 될 것 같다고 판단.
+
 ### **2-2. GitHub Actions 트리거 설정**
+
+- 모든 작업은 결국 **`main` 또는 `develop`에 병합**되어야 함
+- `feature/*`, `bugfix/*` → `develop`
+- `hotfix/*` → `main, develop`
+- 병합 전에 **Pull Request 기반 테스트**로 충분히 사전 검증 가능 → **즉, `main`과 `develop`에 대해서만 CI를 걸어도 전체 흐름이 커버될 것이라고 판단**
 
 | 브랜치 | 목적 | 병합 대상  | CI 트리거 |
 | --- | --- | --- | --- |
 | `main` | 운영/배포 기준 브랜치 | - | `push`, `pull_request` |
 | `develop` | 모든 개발 통합 브랜치 | `main` | `push`, `pull_request` |
-| `release/*` | 배포 준비 브랜치 | `main` | `push` |
-| `feature/*` | 기능 개발 브랜치 | `develop` | `pull_request` |
-| `bugfix/*` | 개발 중 버그 수정 브랜치 | `develop` | `pull_request` |
-| `hotfix/*` | 운영 중 긴급 수정 브랜치 | `main`,`develop` | `push`, `pull_request` |
+| `feature/*` | 기능 개발 브랜치 | `develop` | - |
+| `bugfix/*` | 개발 중 버그 수정 브랜치 | `develop` | - |
+| `hotfix/*` | 운영 중 긴급 수정 브랜치 | `main`,`develop` | - |
 
 ```yaml
 on:
@@ -88,26 +108,28 @@ on:
     branches:
       - main
       - develop
-      - release/*
-      - feature/*
-      - bugfix/*
-      - hotfix/*
   pull_request:
     branches:
       - main
       - develop
+
 ```
+
+→ Git Flow 구조는 유지: 기능/릴리스/핫픽스 역할 분담은 그대로 가져감
+
+→ CI 트리거는 최소화해서 `main`, `develop`만 설정해서 효율성 확보
+
+→ 실무 적합도 높음: 테스트 중복 줄이고, 필요한 시점에만 실행됨
 
 ## **2-3. CI 흐름도**
 
-1. push 또는 pull_request 발생 (main / develop  / release 등 브랜치 기준)
+1. push 또는 pull_request 발생 (main / develop 브랜치 기준)
 2. 코드 checkout (Github의 모든 저장소 가져오기)
 3. 의존성 설치 (Node, Gradle, Python)
-4. Test 실행
-5. 빌드
-    
-    ![제목 없는 다이어그램.drawio (2).png](%E1%84%8F%E1%85%B3%E1%86%AF%E1%84%85%E1%85%A1%E1%84%8B%E1%85%AE%E1%84%83%E1%85%B3%20%E1%84%89%E1%85%A5%E1%86%AF%E1%84%80%E1%85%A8%202%E1%84%83%E1%85%A1%E1%86%AB%E1%84%80%E1%85%A8%201d687f969ba080ba9d20fe5421dc2eec/%E1%84%8C%E1%85%A6%E1%84%86%E1%85%A9%E1%86%A8_%E1%84%8B%E1%85%A5%E1%86%B9%E1%84%82%E1%85%B3%E1%86%AB_%E1%84%83%E1%85%A1%E1%84%8B%E1%85%B5%E1%84%8B%E1%85%A5%E1%84%80%E1%85%B3%E1%84%85%E1%85%A2%E1%86%B7.drawio_(2).png)
-    
+4. 성공 시 빌드 
+
+![CI_흐름도 drawio_(2)](https://github.com/user-attachments/assets/0d2fbc9f-ec47-4388-ab53-4f6af05e16ff)
+
 
 ## **2-4. 서비스별 워크플로우**
 
