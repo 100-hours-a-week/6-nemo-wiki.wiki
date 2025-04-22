@@ -1,3 +1,9 @@
+# 클라우드 설계: 3단계
+
+날짜: 2025년 4월 17일 오후 2:07 (GMT+9)
+사람: 김민석, 전상현
+태그: 설계, 클라우드
+
 ## 1. 개요
 
 해당 문서는 수작업 기반 Big Bang 배포 경험을 바탕으로 **CD(지속적 배포) 자동화 파이프라인을 구축하고 설계하는 것**을 목표로 한다.
@@ -189,7 +195,7 @@ Big Bang 배포 방식의 경우 학습적으로는 유의미했지만, 다음�
 
 브랜치를 기준으로 분기하여 **서버에 다른 배포 스크립트를 실행하는 구조**로 설계하였다.
 
-![Final_Archieticture-CD_파이프라인 drawio_(3)](https://github.com/user-attachments/assets/5563043b-37c0-4446-a8e5-35169e6acc4b)
+![Final_Archieticture-CD_파이프라인 drawio_(3)](https://github.com/user-attachments/assets/b2e18fdb-6d0b-4e0f-9ccf-451787b1cd93)
 
 1. **개발 완료 후 PR 생성**
     
@@ -463,32 +469,22 @@ Big Bang 배포 방식의 경우 학습적으로는 유의미했지만, 다음�
     3. **cd-staging**
         
         ```yaml
-        name: CI - Backend Build & Upload to GCS
+        name: CD - Deploy to Staging (Develop)
         
         on:
-          push:
-            branches: [main, develop]
+          workflow_run:
+            workflows: ["CI - Backend Build & Upload to GCS"]
+            types:
+              - completed
         
         jobs:
-          build:
+          deploy:
+            if: ${{ github.event.workflow_run.conclusion == 'success' }}
             runs-on: ubuntu-22.04
+            environment:
+              name: staging
         
             steps:
-              - name: Checkout code
-                uses: actions/checkout@v3
-        
-              - name: Set up JDK 21
-                uses: actions/setup-java@v3
-                with:
-                  java-version: '21'
-                  distribution: temurin
-        
-              - name: Grant execute permission to Gradle
-                run: chmod +x gradlew
-        
-              - name: Build with Gradle
-                run: ./gradlew clean bootJar
-        
               - name: Authenticate to GCP
                 uses: google-github-actions/auth@v1
                 with:
@@ -499,42 +495,35 @@ Big Bang 배포 방식의 경우 학습적으로는 유의미했지만, 다음�
                 with:
                   project_id: ${{ secrets.GCP_PROJECT_ID }}
         
-              - name: Set environment prefix
+              - name: Set env
                 run: |
-                  if [[ "${{ github.ref_name }}" == "main" ]]; then
-                    echo "TARGET_ENV=prod" >> $GITHUB_ENV
-                  else
-                    echo "TARGET_ENV=dev" >> $GITHUB_ENV
-                  fi
+                  echo "TARGET_ENV=dev" >> $GITHUB_ENV
+                  echo "SSH_USER=${{ secrets.DEV_SSH_USER }}" >> $GITHUB_ENV
+                  echo "SSH_HOST=${{ secrets.DEV_SSH_HOST }}" >> $GITHUB_ENV
         
-              - name: Upload .jar to GCS (latest + previous + versioned)
+              - name: Download from GCS
                 run: |
-                  FILE_PATH=$(ls ./build/libs/*.jar | head -n 1)
-                  COMMIT_SHA=${{ github.sha }}
-                  TIMESTAMP=$(date +%Y%m%d-%H%M)
-                  VERSIONED_FILENAME=${TIMESTAMP}-${COMMIT_SHA}.jar
-                  DEST=gs://${{ secrets.GCS_BUCKET }}/$TARGET_ENV/backend
+                  mkdir -p scripts
+                  gsutil cp gs://${{ secrets.GCS_BUCKET }}/$TARGET_ENV/backend/app.jar ./scripts/app.jar
+                  gsutil cp gs://${{ secrets.GCS_BUCKET }}/$TARGET_ENV/backend/*.sh ./scripts/
         
-                  # 기존 app.jar → app-previous.jar 백업 (존재할 경우만)
-                  if gsutil -q stat ${DEST}/app.jar; then
-                    echo "Backing up current app.jar → app-previous.jar"
-                    gsutil cp ${DEST}/app.jar ${DEST}/app-previous.jar
-                  else
-                    echo "No previous app.jar found, skipping backup."
-                  fi
-        
-                  # 최신 버전 업로드 (배포용)
-                  echo "Uploading new app.jar"
-                  gsutil cp "$FILE_PATH" ${DEST}/app.jar
-        
-                  # 커밋 기반 버전 업로드 (이력용)
-                  echo "Uploading versioned file: ${VERSIONED_FILENAME}"
-                  gsutil cp "$FILE_PATH" ${DEST}/${VERSIONED_FILENAME}
-        
-              - name: Upload deploy scripts to GCS
+              - name: Create SSH private key
                 run: |
-                  gsutil cp ./deploy/*.sh gs://${{ secrets.GCS_BUCKET }}/$TARGET_ENV/backend/
+                  echo "$SSH_PRIVATE_KEY" > private_key.pem
+                  chmod 600 private_key.pem
+                env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         
+              - name: Deploy to staging server
+                run: |
+                  ssh -o StrictHostKeyChecking=no -i private_key.pem $SSH_USER@$SSH_HOST "mkdir -p ~/deploy/backend"
+                  scp -o StrictHostKeyChecking=no -i private_key.pem ./scripts/* $SSH_USER@$SSH_HOST:~/deploy/backend/
+                  ssh -o StrictHostKeyChecking=no -i private_key.pem $SSH_USER@$SSH_HOST "
+                    cd ~/deploy/backend &&
+                    bash stop.sh &&
+                    bash start.sh &&
+                    bash validate.sh
+                  "
         ```
         
     4. **cd-prod**
@@ -637,7 +626,6 @@ Big Bang 배포 방식의 경우 학습적으로는 유의미했지만, 다음�
         nohup java -jar "$JAR_PATH" > ~/deploy/spring.log 2>&1 &
         
         echo "[CD] Spring Boot started."
-        
         ```
         
     3. **validate.sh**
