@@ -6,7 +6,7 @@
 - 기존에는 **로컬 개발 → scp → 서버 복사** 방식으로 배포했기 때문에 버전 이력이 단절되고, 코드 리뷰나 롤백이 어려움
 - GitHub 도입을 통해 다음과 같은 구조로 개선:
     - **중앙화된 버전 관리**: 팀원 간 작업 내역 통합 가능
-    - **브랜치 전략 수립**: feature/bugfix/hotfix 전략으로 병렬 개발
+    - **브랜치 전략 수립**: feature/release/hotfix 전략으로 병렬 개발
     - **워크플로우 기반 자동화 연동**: GitHub Actions를 통한 CI 자동화 구성 용이
     - **배포 이력 추적 및 롤백 가능**: GitHub commit log 기준으로 언제든지 이전 버전으로 복원 가능
 
@@ -27,7 +27,7 @@
 
 **✅ 실무자 관점 (서비스 적용 이유)**
 
-- 현재 우리 서비스는 **GCP에서 GCE 기반 수작업 배포 방식**을 사용하고 있으며, 다음과 같은 **구조적 문제**와 운영 이슈가 반복됨.
+- 현재 우리 서비스는 **GCP EC2 기반 수작업 배포 방식**을 사용하고 있으며, 다음과 같은 **구조적 문제**와 운영 이슈가 반복됨.
     
     🔧**현 구조의 문제점**
     
@@ -120,15 +120,21 @@ on:
 → CI 트리거는 최소화해서 `main`, `develop`만 설정해서 효율성 확보
 
 → 실무 적합도 높음: 테스트 중복 줄이고, 필요한 시점에만 실행됨
+![gffffff drawio](https://github.com/user-attachments/assets/035ec9cd-e874-4ac1-927b-df56d0398879)
+
+
 
 ### **2-3. CI 흐름도**
 
-1. push 또는 pull_request 발생 (main / develop 브랜치 기준)
-2. 코드 checkout (Github의 모든 저장소 가져오기)
-3. 의존성 설치 (Node, Gradle, Python)
-4. 성공 시 빌드 (npm run build, ./gradlew build, pytest) 
-5. 빌드 산출물을 GCS에 업로드 
-![gffffff drawio](https://github.com/user-attachments/assets/3467570e-27b6-4d55-a831-b7c2d109dcd1)
+1. Pull Request 또는 Push 발생 (main / develop 브랜치 기준)
+2. [Pull Request일 경우]
+    - Lint & Unit Test 실행 (FE: ESLint, BE: Gradle Test, AI: pytest)
+    - 실패 시 병합 차단, 성공 시 병합 가능
+3. [Push 발생 시]
+    - 코드 checkout → 의존성 설치 (Node, Gradle, Python)
+    - 빌드 실행 (npm run build, ./gradlew build, pytest)
+    - 빌드 산출물을 GCS에 업로드
+![Final_Archieticture-CD 파이프라인 v2 drawio](https://github.com/user-attachments/assets/1ba6b28e-9da9-491a-a8f5-5316f65e5da7)
 
 
 
@@ -140,7 +146,7 @@ on:
 
 **❗️기존 구조의 문제점**
 
-| **CI가 CD까지 과도하게 책임짐** | scp로 직접 서버에 배포하면, CD는 사실상 “명목상 존재”만 함 |
+| **CI가 CD까지 과도하게 책임짐** | scp로 직접 서버에 배포 → CD는 실질적 기능이 없음.  |
 | --- | --- |
 | **서버 장애 시 배포 실패** | 빌드 → 전송 중 서버가 다운되면, 전체 파이프라인 실패 & 복구 어려움 |
 | **버전 추적 불가** | CI 산출물을 GCS에 남기지 않으면, 어떤 파일이 어떤 버전인지 관리 어려움 |
@@ -153,6 +159,95 @@ on:
 | **확장성 향상** | GCS에서 병렬 다운로드 → 멀티 서버, 롤백, 버전 관리 가능 |
 | **장애 대응력** | 서버 다운되더라도 GCS에 아티팩트가 남아 복구 용이 |
 | **GCP 친화성** | GCS는 GCE와 동일 프로젝트 내에서 빠르고 안전하게 연동됨 |
+
+### 2-5. **GitHub Actions 워크플로우 파일 (`.github/workflows/`)**
+
+1. **pr-ci.yml**
+    
+    ```yaml
+    name: CI - PR Lint & Test
+    
+    on:
+      pull_request:
+        branches: [main, develop]
+    
+    jobs:
+      pr-test:
+        runs-on: ubuntu-22.04
+        steps:
+          - uses: actions/checkout@v3
+    
+          - name: Set up JDK
+            uses: actions/setup-java@v3
+            with:
+              java-version: '21'
+              distribution: temurin
+    
+          - name: Grant execute permission
+            run: chmod +x gradlew
+    
+    #      - name: Run Tests
+    #        run: ./gradlew test
+    ```
+    
+2. **ci.yml**
+    
+    ```yaml
+    name: CI - Backend Build & Upload to GCS
+    
+    on:
+      push:
+        branches: [main, develop]
+    
+    jobs:
+      build:
+        runs-on: ubuntu-22.04
+    
+        steps:
+          - name: Checkout code
+            uses: actions/checkout@v3
+    
+          - name: Set up JDK 21
+            uses: actions/setup-java@v3
+            with:
+              java-version: '21'
+              distribution: temurin
+    
+          - name: Grant execute permission to Gradle
+            run: chmod +x gradlew
+    
+          - name: Build with Gradle
+            run: ./gradlew clean bootJar
+    
+          - name: Authenticate to GCP
+            uses: google-github-actions/auth@v1
+            with:
+              credentials_json: ${{ secrets.GCP_KEY_JSON }}
+    
+          - name: Set up gcloud CLI
+            uses: google-github-actions/setup-gcloud@v1
+            with:
+              project_id: ${{ secrets.GCP_PROJECT_ID }}
+    
+          - name: Set environment prefix
+            run: |
+              if [[ "${{ github.ref_name }}" == "main" ]]; then
+                echo "TARGET_ENV=prod" >> $GITHUB_ENV
+              else
+                echo "TARGET_ENV=dev" >> $GITHUB_ENV
+              fi
+    
+          - name: Upload .jar to GCS
+            run: |
+              FILE_PATH=$(ls ./build/libs/*.jar | head -n 1)
+              
+              gsutil cp "$FILE_PATH" gs://${{ secrets.GCS_BUCKET }}/$TARGET_ENV/backend/app.jar
+    
+          - name: Upload deploy scripts to GCS
+            run: |
+              gsutil cp ./deploy/*.sh gs://${{ secrets.GCS_BUCKET }}/$TARGET_ENV/backend/
+    ```
+    
 
 ## 3. CI 도입 기대 효과 및 정량적 개선
 
