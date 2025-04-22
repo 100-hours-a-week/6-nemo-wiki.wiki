@@ -1,4 +1,5 @@
 <br>
+https://docs.google.com/spreadsheets/d/1M_VFphwh0QZr7blsEwtBvqLFhf6ugvtMzaih_n2fahs/edit?usp=sharing
 
 ## ☑️ Why: 왜 이 설계를 하는가?
 
