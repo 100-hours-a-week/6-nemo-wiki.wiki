@@ -2,6 +2,15 @@
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
 [Backend Repository](여기에_백엔드_레포_URL_삽입)
 
+## 설계
+[ERD 설계 - WIKI 바로가기]
+[ERD 설계 - 테이블 정의서 바로가기](https://www.notion.so/ERD-1dbe6294970680fc85e6db17be148dd6)
+[ERD 설계 - ERD CLOUD 바로가기](https://www.erdcloud.com/d/JjAuyQcS23p8BiKvK)
+
+[API 설계 - Excel 바로가기](https://docs.google.com/spreadsheets/d/1M_VFphwh0QZr7blsEwtBvqLFhf6ugvtMzaih_n2fahs/edit?gid=1878554884#gid=1878554884)
+
+[기술 스택 선정 - Notion 바로가기](https://www.notion.so/1dbe6294970680118359feccec562e99#1dde629497068064bbd8c8ff6e638366)
+
 <br />
 
 ## 목차
