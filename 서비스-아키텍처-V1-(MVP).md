@@ -50,12 +50,39 @@
 
 ## 인터페이스 설계
 
-- BE 서버와 AI 서버 간: FastAPI 기반 REST 호출 (`POST /summarize`, `GET /participants` 등)
+- BE 서버와 AI 서버 간: FastAPI 기반 REST 호출 (`POST /generate-group-intro`등)
 - FE 서버와 AI 서버 간: BE를 경유하여 API 통신
 - 외부 모델 API 호출: FastAPI 서버 내에서 비동기 방식으로 Gemini API 호출
 - 데이터 포맷:
-  - 입력: JSON (예: `{ "meeting_id": 123, "summary_type": "short" }`)
-  - 출력: JSON (예: `{ "summary": "이번 스터디는..." }`)
+  - 입력: JSON
+    - 예시:
+    ```
+    {
+      {
+      "short_intro": "GPT 실습 중심의 AI 스터디입니다.",
+      "detailed_intro": "이 모임은 생성형 AI(GPT)를 실제로 활용해보며, 실습 위주의 커리큘럼을 통해 실력을 키우는 것을 목표로 합니다. AI 초보자도 쉽게 따라올 수 있도록 구성됩니다.",
+      "curriculum": [
+      "1주차: 생성형 AI 개요 및 GPT 사용법",
+      "2주차: 프롬프트 엔지니어링 실습",
+      "3주차: LangChain 도구 실습",
+      "4주차: GPT 기반 미니 프로젝트"
+      ]
+    }
+    }
+    ```
+  - 출력: JSON
+    - 예시:
+    ```
+    {
+      "group_name": "GPT 실습 스터디",
+      "category": "AI",
+      "goal": "생성형 AI 도구를 학습하고 활용한다",
+      "duration_weeks": 4,
+      "is_public": true,
+      "auto_accept": false,
+      "use_ai_curriculum": true
+    }
+    ```
 
 ---
 
