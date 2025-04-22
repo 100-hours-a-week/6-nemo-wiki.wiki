@@ -11,7 +11,7 @@
     - [MVP용 API](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/MVP-%EC%B5%9C%EC%A0%81%ED%99%94-%EC%A0%95%EB%A6%AC)
     - [택스트 생성 로컬 모델](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%B5%9C%EC%A0%81%ED%99%94-V2-%EC%9D%B4%EC%83%81-%EC%84%A4%EA%B3%84)
     - [챗봇 형태](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%B1%97%EB%B4%87-%EB%AA%A8%EB%8D%B8-%EC%B5%9C%EC%A0%81%ED%99%94)
-  - [[3단계]API 모델 설계](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/Model-API-%EC%84%A4%EA%B3%84)
+  - [[3단계]모델 아키텍처 모듈화](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-%EB%AA%A8%EB%93%88%ED%99%94)
     - [V1 상세 보기 (MVP 기반 구조)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-V1-%EC%84%A4%EA%B3%84-(MVP))
     - [V2 상세 보기 (RAG + Guardrail 구조)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-V2-%EC%84%A4%EA%B3%84)
     - [V3 상세 보기 (최적화 + 캐싱 구조)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-V3-%EC%84%A4%EA%B3%84) 
