@@ -128,8 +128,8 @@ on:
 3. 의존성 설치 (Node, Gradle, Python)
 4. 성공 시 빌드 (npm run build, ./gradlew build, pytest) 
 5. 빌드 산출물을 GCS에 업로드 
+![gffffff drawio](https://github.com/user-attachments/assets/3467570e-27b6-4d55-a831-b7c2d109dcd1)
 
-![최종CI흐름도 drawio](https://github.com/user-attachments/assets/60f706ee-6de8-4827-98e3-31b3f18f2710)
 
 
 ### 2-4. GCS 업로드 도입 이유
