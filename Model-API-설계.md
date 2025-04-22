@@ -75,44 +75,5 @@ use_ai_curriculum이 `false`일 경우 "curriculum"은 생략되거나 `null`로
 
 ---
 
-### 2. `/generate-schedule` **(작성 진행 중)**
-지난 활동 및 고정 일정을 참고하여 이번 주 일정 추천
-
-#### 📥 요청 형식
-```json
-{
-  "last_week_topic": "머신러닝 개념 학습 및 과제 리뷰",
-  "fixed_day": "목요일",
-  "fixed_time": "19:00",
-  "group_type": "스터디"
-}
-```
-
-#### 📤 응답 형식
-```json
-{
-  "title": "딥러닝 개념과 실습 시작",
-  "date": "2025-04-17",
-  "time": "19:00",
-  "description": "이번 주에는 딥러닝 개념을 학습하고 실습을 진행합니다."
-}
-```
-<br>
-
-## ☑️ 서비스 구조 내에서의 역할
-```css
-[사용자 화면 (프론트엔드)]
-        ↓
-[백엔드 서버]  ←→  [AI API 서버 (FastAPI + LangChain)]
-                          ↓
-                [GPT 모델 호출 (OpenAI API)]
-```
-
-프론트엔드: 사용자 입력 전달, 결과 출력
-
-백엔드: 인증, DB 연동, API 중계 역할
-
-AI 서버: GPT 호출 및 추론 결과 반환
-
 모델: Gemini-2.0-flash / Gemini-1.5-flash-8b
 
