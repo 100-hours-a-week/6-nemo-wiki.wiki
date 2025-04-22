@@ -374,93 +374,8 @@ Big Bang 배포 방식의 경우 학습적으로는 유의미했지만, 다음�
 ### 5.6. 스크립트
 
 1. **GitHub Actions 워크플로우 파일 (`.github/workflows/`)**
-    1. **pr-ci.yml**
-        
-        ```yaml
-        name: CI - PR Lint & Test
-        
-        on:
-          pull_request:
-            branches: [main, develop]
-        
-        jobs:
-          pr-test:
-            runs-on: ubuntu-22.04
-            steps:
-              - uses: actions/checkout@v3
-        
-              - name: Set up JDK
-                uses: actions/setup-java@v3
-                with:
-                  java-version: '21'
-                  distribution: temurin
-        
-              - name: Grant execute permission
-                run: chmod +x gradlew
-        
-        #      - name: Run Tests
-        #        run: ./gradlew test
-        ```
-        
-    2. **ci.yml**
-        
-        ```yaml
-        name: CI - Backend Build & Upload to GCS
-        
-        on:
-          push:
-            branches: [main, develop]
-        
-        jobs:
-          build:
-            runs-on: ubuntu-22.04
-        
-            steps:
-              - name: Checkout code
-                uses: actions/checkout@v3
-        
-              - name: Set up JDK 21
-                uses: actions/setup-java@v3
-                with:
-                  java-version: '21'
-                  distribution: temurin
-        
-              - name: Grant execute permission to Gradle
-                run: chmod +x gradlew
-        
-              - name: Build with Gradle
-                run: ./gradlew clean bootJar
-        
-              - name: Authenticate to GCP
-                uses: google-github-actions/auth@v1
-                with:
-                  credentials_json: ${{ secrets.GCP_KEY_JSON }}
-        
-              - name: Set up gcloud CLI
-                uses: google-github-actions/setup-gcloud@v1
-                with:
-                  project_id: ${{ secrets.GCP_PROJECT_ID }}
-        
-              - name: Set environment prefix
-                run: |
-                  if [[ "${{ github.ref_name }}" == "main" ]]; then
-                    echo "TARGET_ENV=prod" >> $GITHUB_ENV
-                  else
-                    echo "TARGET_ENV=dev" >> $GITHUB_ENV
-                  fi
-        
-              - name: Upload .jar to GCS
-                run: |
-                  FILE_PATH=$(ls ./build/libs/*.jar | head -n 1)
-                  
-                  gsutil cp "$FILE_PATH" gs://${{ secrets.GCS_BUCKET }}/$TARGET_ENV/backend/app.jar
-        
-              - name: Upload deploy scripts to GCS
-                run: |
-                  gsutil cp ./deploy/*.sh gs://${{ secrets.GCS_BUCKET }}/$TARGET_ENV/backend/
-        ```
-        
-    3. **cd-staging**
+  
+    1. **cd-staging**
         
         ```yaml
         name: CD - Deploy to Staging (Develop)
@@ -520,7 +435,7 @@ Big Bang 배포 방식의 경우 학습적으로는 유의미했지만, 다음�
                   "
         ```
         
-    4. **cd-prod**
+    2. **cd-prod**
         
         ```yaml
         name: CD - Deploy to Production (Manual)
