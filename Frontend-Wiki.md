@@ -140,6 +140,11 @@ Mock | Postman Mock Server |  
 |  |  |
 
 <br />
+## 유저 플로우 차트
+### https://www.notion.so/2-1dd87f969ba080e78f33c1307ae986e7?pvs=4
+
+
+<br />
 
 ## 디자인 시스템
 - [1. 컬러 시스템](링크)
