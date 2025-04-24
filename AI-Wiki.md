@@ -59,7 +59,7 @@ API 설계 시 **본 모델 API가 팀의 기존 서비스 아키텍처와 어�
 
 ---
 
-### 4. [LangChain 기반 멀티스텝 AI 구현 검토](LangChain-기반-멀티스텝-AI-구현-검토)
+### 4. [LangChain 기반 멀티스텝 AI 구현 검토](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/LangChain-%EA%B8%B0%EB%B0%98-%EB%A9%80%ED%8B%B0%EC%8A%A4%ED%85%9D-AI-%ED%9D%90%EB%A6%84-%EC%84%A4%EA%B3%84)
 
 **Why:** 
 
