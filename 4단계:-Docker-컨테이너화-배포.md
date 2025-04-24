@@ -85,6 +85,10 @@ Docker는 애플리케이션과 그 실행 환경을 하나의 이미지로 캡�
 > 
 
 ## 3. Docker 컨테이너 구조 및 설계
+![Final_Archieticture-v2_test drawio](https://github.com/user-attachments/assets/67968f3f-245d-4366-a0ce-295bd416e07a)
+
+
+
 
 ### 3.1. 컨테이너화 대상 서비스 및 구조
 
