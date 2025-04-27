@@ -71,25 +71,20 @@ https://www.notion.so/ERD-1dbe6294970680fc85e6db17be148dd6
 
 ## users 테이블
 
-| 컬럼명 | 데이터 타입 | 제약조건 | 기본값 | 설명 | 데이터 타입 선정 이유 |
-| --- | --- | --- | --- | --- | --- |
-| id | INT | PK,
-NOT NULL,
-UNSIGNED | - | 회원 고유 ID
-자동증가 PK 사용 | 회원이 84억 이상이 되기 어렵다고 생각하여 INT로 설정 |
-| provider | VARCHAR(20) | NOT NULL | - | OAuth 제공자 | 20자가 넘지 않을 것이라고 생각했기 때문
-ex - kakao, apple, google 등 |
-| provider_id | VARCHAR(50) | NOT NULL | - | OAuth ID | id가 긴 경우도 존재하므로 50자면 충분할 것으로 예상
-ex - apple의 경우 36자 |
-| email | VARCHAR(255) | NOT NULL | - | 이메일 |  |
-| nickname | VARCHAR(20) | NOT NULL | - | 서비스 내 활동명 | 카카오 닉네임은 최대 20자까지 가능합니다. |
-| profile_image_url | VARCHAR(512) | NOT NULL | - | 프로필 이미지 URL |  |
-| status | ENUM |  |  | ACTIVE: 활성화
-WITHDRAWN: 탈퇴 | 두 개의 고정된 상태값이므로 DB에서 ENUM으로 관리 |
-| created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 계정 생성일 |  |
-| updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 계정 수정일 |  |
-| deleted_at | DATETIME | NULL |  | 회원 탈퇴일 | 1. 사람 기준의 "일시" 데이터
-2. 2038년 제한 X |
+컬럼명 | 데이터 타입 | 제약조건 | 기본값 | 설명 | 데이터 타입 선정 이유|
+-- | -- | -- | -- | -- | --
+id | INT | PK, NOT NULL, UNSIGNED, AUTO_INCREMENT | - | 회원 고유 ID | 회원이 84억 이상이 되기 어렵기 때문에 INT 사용|
+provider | VARCHAR(20) | NOT NULL | - | OAuth 제공자 (ex: kakao, apple, google 등) | 20자 이내로 충분히 표현 가능|
+provider_id | VARCHAR(50) | NOT NULL | - | OAuth 제공자의 회원 고유 ID | 예: Apple OAuth ID 36자, 50자면 충분|
+email | VARCHAR(255) | NOT NULL | - | 회원 이메일 주소 | 이메일은 표준적으로 최대 255자|
+nickname | VARCHAR(20) | NOT NULL | - | 서비스 내 활동명 | 카카오 닉네임 최대 길이 20자에 맞춤|
+profile_image_url | VARCHAR(512) | NOT NULL | - | 프로필 이미지 URL | URL 길이를 고려하여 512자 설정|
+status | ENUM('ACTIVE', 'WITHDRAWN') | NOT NULL | 'ACTIVE' | 회원 상태 (활성화/탈퇴) | 두 개의 고정 상태값이므로 ENUM 사용|
+created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 계정 생성일시 | 생성시 자동 기록을 위해 TIMESTAMP 사용|
+updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 계정 정보 수정일시 | 수정 시점 자동 기록을 위해 TIMESTAMP 사용|
+deleted_at | DATETIME | NULL | - | 회원 탈퇴일시 | 사람이 인식하는 일시 기준, 2038년 문제 없음|
+
+
 
 **INDEX**
 
@@ -108,19 +103,16 @@ WITHDRAWN: 탈퇴 | 두 개의 고정된 상태값이므로 DB에서 ENUM으로 
 ## user_tokens 테이블
 
 | 컬럼명 | 데이터 타입 | 제약조건 | 기본값 | 설명 | 데이터 타입 선정 이유 |
-| --- | --- | --- | --- | --- | --- |
-| id | BIGINT | PK,
-NOT NULL,
-UNSIGNED | - | 토큰 ID
-자동증가 PK 사용 | token은 한 사람당 여러 개 생성될 수 있음 |
-| user_id | BIGINT | FK | - | 회원 ID |  |
-| refresh_token | VARCHAR(255) | NOT NULL | - |  |  |
-| device_info | VARCHAR(255) | NOT NULL | - | 브라우저, OS 정보 |  |
-| is_revoked | BOOLEAN | NOT NULL | FALSE | 토큰 무효화 여부
-로그아웃 시 TRUE |  |
-| expired_at | DATETIME | NOT NULL | - | Refresh Token 만료 기간 | 특정 시점을 저장해야하기 때문에 |
-| created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성일 |  |
-| updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 수정일 |  |
+|:------|:------------|:---------|:--------|:------|:---------------------|
+| id | BIGINT | PK, NOT NULL, UNSIGNED, AUTO_INCREMENT | - | 토큰 고유 ID | 토큰은 한 사용자당 여러 개 발급될 수 있어 BIGINT 사용 |
+| user_id | BIGINT | FK, NOT NULL | - | 회원 ID (User 테이블 참조) | 대규모 회원 수 대비 BIGINT 선택 |
+| refresh_token | VARCHAR(255) | NOT NULL | - | Refresh Token 값 | 토큰 문자열 길이를 고려해 255자 설정 |
+| device_info | VARCHAR(255) | NOT NULL | - | 로그인한 디바이스 정보 (브라우저, OS 등) | 일반적인 User-Agent 정보 저장을 위해 255자 확보 |
+| is_revoked | BOOLEAN | NOT NULL | FALSE | 토큰 무효화 여부 (로그아웃 시 TRUE) | 간단한 상태 관리용 BOOLEAN 사용 |
+| expired_at | DATETIME | NOT NULL | - | Refresh Token 만료 일시 | 특정 시점을 기록해야 하므로 DATETIME 사용 |
+| created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 토큰 생성일시 | 생성 시점 자동 기록용 |
+| updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | 토큰 수정일시 | 수정 시점 자동 기록용 |
+
 
 **INDEX**
 
@@ -139,8 +131,7 @@ UNSIGNED | - | 토큰 ID
     | --- | --- | --- |
     | **개발이 빠름** | 처음부터 Redis 연동 없이 JPA/쿼리로 빠르게 개발 가능 |  |
     | **로직 테스트 용이** | 로그아웃, 만료 로직 등을 쿼리로 직접 검증 가능 | SELECT 쿼리가 없어서 KEYS *로 보아야하는데 위험하다 |
-    | 토큰 이력 관리가 가능 | 누가 언제 로그인했는지, 어떤 기기에서 로그인했는지 파악 가능 | 메모리 기반이기 때문에 휘발성이다.
-    RDB/AOF 설정 |
+    | 토큰 이력 관리가 가능 | 누가 언제 로그인했는지, 어떤 기기에서 로그인했는지 파악 가능 | 메모리 기반이기 때문에 휘발성이다. RDB/AOF 설정 |
     
     Redis를 사용하는 이유
     
@@ -169,27 +160,21 @@ UNSIGNED | - | 토큰 ID
 ## groups 테이블
 
 | 컬럼명 | 데이터 타입 | 제약조건 | 기본값 | 설명 | 데이터 타입 선정 이유 |
-| --- | --- | --- | --- | --- | --- |
-| id | INT | PK,
-UNSIGNED | - | 모임 구분 ID | 그룹이 84억개 이상 생성되지 않을 것이라고 생각하였습니다. |
-| owner_id | INT | FK | - | 모임장인 회원 ID
-방장 위임이 없으므로 한 번 설정시 변경 가능성 X |  |
-| name | VARCHAR(64) | NOT NULL | - | 모임 이름 | 모임명은 64자까지 입력 가능 |
-| summary | VARCHAR(100) | NULL | - | 모임 간단 소개 | 100자 이내로 작성 가능 |
-| description | TEXT | NULL | - | 모임 상세 설명 | 1000자까지 작성 가능 |
-| category | VARCHAR(30) | NOT NULL | - | 모임 카테고리(학습, 운동 등) | 확장 가능성이 있기 때문에 VARCHAR로 설계하였습니다. |
-| location | VARCHAR(100) | NULL | - | 주요 활동 지역 |  |
-| image_url | VARCHAR(512) | NOT NULL | - | 모임 대표 사진 |  |
-| current_user | TINYINT | NOT NULL,
-UNSIGNED | 1 | 현재 참여중인 인원 | 모임 생성 시 현재 인원은 1(모임장만 존재)이므로 default 값 설정 |
-| max_user | TINYINT | NULL,
-UNSIGNED | - | 최대 참여 가능 인원
-제한없음 선택 시 null | 최대 인원 수는 100명이므로 TINYINT로 설계하였습니다. |
-| status | VARCHAR(10) | NOT NULL | ‘ACTIVE’ | 모임의 상태
-ACTIVE: 운영중
-DISBANDED: 해체됨 | CHECK (status IN (ACTIVE, DISBANED)) 사용 예정 |
-| created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 모임 생성 시간 |  |
-| deleted_at | TIMESTAMP | NULL | - | 모임 해체 시간 |  |
+|:------|:------------|:---------|:--------|:------|:---------------------|
+| id | INT | PK, UNSIGNED, AUTO_INCREMENT | - | 모임 고유 ID | 그룹이 84억 개 이상 생성될 가능성이 낮아 INT 사용 |
+| owner_id | INT | FK, NOT NULL | - | 모임장 회원 ID (방장 위임 없음) | 방장이 변경될 가능성이 없으므로 안정적인 FK 설정 |
+| name | VARCHAR(64) | NOT NULL | - | 모임 이름 | 모임 이름은 최대 64자까지 입력 가능 |
+| summary | VARCHAR(100) | NULL | - | 모임 간단 소개 | 최대 100자 이내로 요약 작성 가능 |
+| description | TEXT | NULL | - | 모임 상세 설명 | 상세 설명은 최대 약 1000자 기준 |
+| category | VARCHAR(30) | NOT NULL | - | 모임 카테고리 (학습, 운동 등) | 카테고리 확장성을 고려해 VARCHAR 선택 |
+| location | VARCHAR(100) | NULL | - | 주요 활동 지역 | 지역명 저장 (ex: 서울 강남구) |
+| image_url | VARCHAR(512) | NOT NULL | - | 모임 대표 사진 URL | URL 길이를 고려해 512자 설정 |
+| current_user | TINYINT | NOT NULL, UNSIGNED | 1 | 현재 참여 인원 수 | 모임 생성 시 1명(모임장) default 설정 |
+| max_user | TINYINT | NULL, UNSIGNED | NULL | 최대 참여 가능 인원 (제한 없으면 NULL) | 최대 인원 100명 이내로 가정해 TINYINT 사용 |
+| status | VARCHAR(10) | NOT NULL | 'ACTIVE' | 모임 상태 (ACTIVE: 운영중, DISBANDED: 해체됨) | CHECK (status IN ('ACTIVE', 'DISBANDED')) 적용 예정 |
+| created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 모임 생성 일시 | 생성 시 자동 기록 |
+| deleted_at | TIMESTAMP | NULL | NULL | 모임 해체 일시 | 해체 시점 기록 (NULL 가능) |
+
 
 **INDEX**
 
@@ -212,9 +197,7 @@ DISBANDED: 해체됨 | CHECK (status IN (ACTIVE, DISBANED)) 사용 예정 |
         | **기본 원리** | 전체 데이터 중 앞에서부터 건너뛰고 일부만 조회 | 특정 기준값(시간, ID) 이후(or 이전)의 데이터 조회 |
         | **페이지 번호 지원** | `page=1`, `page=2` 등 명확함 | 페이지 번호 개념 없음 |
         | **중간 데이터 변경 시 정합성** | 삽입/삭제로 인해 중복/누락 발생 가능 | 기준점 이후부터 조회→ 중복/누락 없음 |
-        | **성능 (데이터 많을수록)** | `OFFSET N`이 커질수록 느려짐 
-        ``(앞에서부터 모두 읽고 잘라냄) | 성능 매우 우수 
-        (인덱스 타고 빠르게 탐색) |
+        | **성능 (데이터 많을수록)** | `OFFSET N`이 커질수록 느려짐 ``(앞에서부터 모두 읽고 잘라냄) | 성능 매우 우수 (인덱스 타고 빠르게 탐색) |
         | **쿼리 인덱스 활용도** | 낮음 (`OFFSET` 자체는 인덱스 안 탐) | 높음 (인덱스가 있으면 빠름) |
         | **데이터 정확성 우선** | 불리 (순서 꼬임 발생 가능) | 유리 (항상 커서 이후 데이터만 조회) |
         | **검색, 필터 조합** | 유연하게 사용 가능 | 정렬 기준 컬럼 하나로 고정되어야 함 (`ORDER BY created_at`) |
@@ -287,8 +270,7 @@ AI가 직접 생성해주는 tag를 저장
 
 | 여보 | 데이터 타입 | 제약조건 | 기본값 | 설명 | 데이터 타입 선정 이유 |
 | --- | --- | --- | --- | --- | --- |
-| id | BIGINT | PK,
-UNSIGNED | - | 식별 ID | id값의 제한을 두지 X |
+| id | BIGINT | PK, UNSIGNED | - | 식별 ID | id값의 제한을 두지 X |
 | group_id | INT | FK | - | 모임 ID |   |
 | tag_id | INT | FK | - | 태그 ID |  |
 
@@ -305,17 +287,11 @@ UNSIGNED | - | 식별 ID | id값의 제한을 두지 X |
 
 | 여보 | 데이터 타입 | 제약조건 | 기본값 | 설명 | 데이터 타입 선정 이유 |
 | --- | --- | --- | --- | --- | --- |
-| id | BIGINT | PK,
-UNSIGNED | - | 식별 ID | 한 명이 다양한 모임을 참여할 수 있기 때문에 충분한 저장공간이 필요합니다. |
+| id | BIGINT | PK, UNSIGNED | - | 식별 ID | 한 명이 다양한 모임을 참여할 수 있기 때문에 충분한 저장공간이 필요합니다. |
 | user_id | INT | FK | - |  |  |
 | group_id | INT | FK | - |  |  |
-| role | ENUM | NOT NULL | - | 역할: 
-LEADER: 모임장
-MEMBER: 일반회원 | 두 가지의 경우밖에 존재하지 않기 때문에 ENUM으로 고정하였습니다. |
-| status | VARCHAR(10) | NOT NULL | - | 상태값:
-PENDING: 가입 신청 중
-ACCEPTED: 가입 승인REJECTED: 가입 거부WITHDRAWN: 탈퇴한 회원KICKED: 추방된 회원 | 기본값 X (하단에 자세히 설명)
-CHECK() 사용 예정 |
+| role | ENUM | NOT NULL | - | 역할: LEADER: 모임장, MEMBER: 일반회원 | 두 가지의 경우밖에 존재하지 않기 때문에 ENUM으로 고정하였습니다. |
+| status | VARCHAR(10) | NOT NULL | - | PENDING: 가입 신청 중, ACCEPTED: 가입 승인, REJECTED: 가입 거부, WITHDRAWN: 탈퇴한 회원, KICKED: 추방된 회원 | 기본값 X (하단에 자세히 설명), CHECK() 사용 예정 |
 | applied_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 가입 신청 시각 |  |
 | joined_at | TIMESTAMP | NULL | - | 모임 가입 시각 |  |
 | deleted_at | TIMESTAMP | NULL | - | 탈퇴한 시각 |  |
@@ -352,11 +328,7 @@ CHECK() 사용 예정 |
 | title | VARCHAR(100) | NOT NULL | - | 일정 제목 | 일정 제목은 최대 100자까지 입력 가능합니다. |
 | description | VARCHAR(255) | NOT NULL | - | 상세 설명 | 일정 상세는 최대 255자까지 입력 가능합니다. |
 | address | VARCHAR(255) | NULL | - | 장소 명 | 온라인 일정일 경우 NULL일 수 있습니다. |
-| current_member | INT | NOT NULL | 1 | 참여중인 인원
-SSE (WebFlux)
-
-일정 생성시 1명은 기본적으로 존재 (일정을 생성한 사람)
- |  |
+| current_member | INT | NOT NULL | 1 | 참여중인 인원 - 일정 생성시 1명은 기본적으로 존재 (일정을 생성한 사람)|  |
 | max_participants | INT | NULL | - | 최대 참여 인원 |  |
 | status | VARCHAR(20) | NOT NULL | - | 일정의 상태
 
@@ -389,9 +361,7 @@ DB에선 CHECK를 사용하여 옳바른 값인지를 확인하는 과정을 거
 | id | BIGINT | PK | - | 참여 내역 ID |  |
 | schedule_id | BIGINT | FK | - | 일정 참조 |  |
 | user_id | INT | FK | - | 회원 참조 |  |
-| status | VARCHAR(20) | NOT NULL | JOINED | 응답상태 | PENDING: 대기중
-ACCEPTED: 참석
-REJECTED: 불참 |
+| status | VARCHAR(20) | NOT NULL | JOINED | 응답상태 | PENDING: 대기중, ACCEPTED: 참석, REJECTED: 불참 |
 | created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성일 |  |
 | updated_at | TIMESTAMP | NULL | - | 업데이트일 |  |
 
@@ -417,15 +387,10 @@ REJECTED: 불참 |
 | id | BIGINT | PK | - | 메시지 고유 ID |  |
 | user_id | INT | FK | - | 수신자 ID |  |
 | content | TEXT | NOT NULL | - | 메시지 본문 내용 |  |
-| type | VARCHAR(20) | NOT NULL | - | 발송 유형 | KAKAO: 카카오톡
-EMAIL: 이메일 |
-| status | ENUM | NOT NULL | PENDING | 전송 상태 | PENDING: 전송 대기
-SUCCESS: 전송 성공
-FAILED: 전송 실패 |
-| current_retry_count | INT | NOT NULL,
-UNSIGNED | 0 | 현재 재전송 횟수 |  |
-| max_retry_count | INT | NOT NULL,
-UNSIGNED | 3 | 최대 재전송 허용 횟수 |  |
+| type | VARCHAR(20) | NOT NULL | - | 발송 유형 | KAKAO: 카카오톡, EMAIL: 이메일 |
+| status | ENUM | NOT NULL | PENDING | 전송 상태 | PENDING: 전송 대기, SUCCESS: 전송 성공, FAILED: 전송 실패 |
+| current_retry_count | INT | NOT NULL, UNSIGNED | 0 | 현재 재전송 횟수 |  |
+| max_retry_count | INT | NOT NULL, UNSIGNED | 3 | 최대 재전송 허용 횟수 |  |
 | scheduled_time | DATETIME | NULL | - | 실제 발송 예정 시각 |  |
 | created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각 |  |
 
@@ -439,8 +404,7 @@ UNSIGNED | 3 | 최대 재전송 허용 횟수 |  |
 | message_id | BIGINT | FK | - | 원본 메시지 참조 |  |
 | user_id | INT | NOT NULL | - | 수신자 ID |  |
 | content | TEXT | NOT NULL | - | 전송된 메시지 내용 |  |
-| channel | ENUM | NOT NULL | - | 발송 경로 | KAKAO: 카카오톡,
-EMAIL: 이메일 |
+| channel | ENUM | NOT NULL | - | 발송 경로 | KAKAO: 카카오톡, EMAIL: 이메일 |
 | is_success | BOOLEAN | NOT NULL | - | 전송 성공 여부 | TRUE: 성공, FALSE: 실패 |
 | error_code | VARCHAR(20) | NULL | - | 오류 코드 |  |
 | error_message | TEXT | NULL | - | 오류 메시지 |  |
@@ -481,8 +445,7 @@ EMAIL: 이메일 |
 | user_id | INT | FK | - |  |  |
 | title | VARCHAR(100) | NOT NULL | - | 알림 제목 | 100자 이내 |
 | content | TEXT | NOT NULL | - | 알림 내용 |  |
-| is_read | BOOLEAN | NOT NULL | ‘F’ | 알림 읽음 여부 | TRUE: 읽음
-FALSE: 읽지 않음 |
+| is_read | BOOLEAN | NOT NULL | ‘F’ | 알림 읽음 여부 | TRUE: 읽음, FALSE: 읽지 않음 |
 | type | VARCHAR(20) | NOT NULL | - | 알림 분류 |    |
 | created_at | TIMESTAMP | NOT NULL | - | 발송시간 |  |
 
@@ -490,46 +453,3 @@ FALSE: 읽지 않음 |
 
 - INDEX(user_id, created_at)
     - 사용자별 알림을 최신순으로 조회
-
-### 상태값 ENUM 요약 정리
-
-### 테이블 별 ENUM 목록
-
-### group_participants.status
-
-- `PENDING`: 가입 신청 대기
-- `JOINED`: 승인 완료
-- `REJECTED`: 가입 거절
-- `WITHDRAWN`: 자발적 탈퇴
-- `KICKED`: 강제 추방
-
-### group_participants.role
-
-- `LEADER`: 모임장
-- `MEMBER`: 일반 회원
-
-### groups.status
-
-- `ACTIVE`: 운영 중
-- `DISBANDED`: 해체됨
-
-### schedules.status
-
-- `RECRUITING`: 모집 중
-- `CLOSED`: 모집 마감
-- `IN_PROGRESS`: 일정 진행 중
-- `COMPLETED`: 종료됨
-- `CANCELED`: 일정 취소
-
-### schedule_participants.status
-
-- `JOINED`: 참여 완료
-- `CANCELED`: 참여 취소
-- `ATTENDED`: 실제 출석
-- `ABSENT`: 결석
-
-### notification_queue.status / logs.status
-
-- `WAITING`: 전송 대기
-- `SENT` / `SUCCESS`: 전송 성공
-- `FAILED`: 전송 실패
