@@ -1,21 +1,18 @@
 
-분류 | 기술 스택 |
--- | -- | --
-Language | Java 21 |
-Framework | Spring framework 6.2.6 + Spring Boot 3.4.4 |
-Build | Gradle (Kotlin DSL) |
-Web Server | Spring MVC (+ Spring WebFlux) |
-**Database |   |  
-ORM |   |  
-DB Query 확장** | **MySQL |  
-Spring Data JPA + MyBatis |   |  
-QueryDSL** | 선정 이유 상세 |  
-Caching | Spring Cache + Redis |
-Messaging/Event | Kafka + Redis Pub/Sub, Stream |  
-Auth & Security | Spring Security + JWT (jjwt) |
-Monitoring & Observability | Spring Boot Actuator + Prometheus + Grafana |
-Test | JUnit5 + Spring Boot Starter Test + Mockito + H2 |
-Library | 공통 사항 |
+분류 | 기술 스택
+-- | --
+Language | Java 21
+Framework | Spring framework 6.2.6 + Spring Boot 3.4.4
+Build | Gradle (Kotlin DSL)
+Web Server | Spring MVC (+ Spring WebFlux)
+Database ORMDB Query 확장 | MySQLSpring Data JPA + MyBatisQueryDSL
+Caching | Spring Cache + Redis
+Messaging/Event | Kafka + Redis Pub/Sub, Stream
+Auth & Security | Spring Security + JWT (jjwt)
+Monitoring & Observability | Spring Boot Actuator + Prometheus + Grafana
+Test | JUnit5 + Spring Boot Starter Test + Mockito + H2
+Library | 공통 사항
+
 
 
 <p>kafka를 사용하면 kafka 브로커 서버와 zookeper 서버가 따로 필요하므로 비용과 복잡성이 큼.</p>
