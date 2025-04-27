@@ -15,4 +15,4 @@ Library | 공통 사항
 
 
 상세 내용
-[기술 스택 선정 노션 바로가기](https://www.notion.so/1dbe6294970680118359feccec562e99)
+[기술 스택 선정 노션 바로가기]: (https://www.notion.so/1dbe6294970680118359feccec562e99)
