@@ -5,7 +5,7 @@ Language | Java 21
 Framework | Spring framework 6.2.6 + Spring Boot 3.4.4
 Build | Gradle (Kotlin DSL)
 Web Server | Spring MVC (+ Spring WebFlux)
-Database ORMDB Query 확장 | MySQLSpring Data JPA + MyBatisQueryDSL
+Database, ORM, DB Query 확장 | MySQLSpring Data JPA + MyBatisQueryDSL
 Caching | Spring Cache + Redis
 Messaging/Event | Kafka + Redis Pub/Sub, Stream
 Auth & Security | Spring Security + JWT (jjwt)
