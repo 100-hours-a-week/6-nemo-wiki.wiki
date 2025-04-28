@@ -1,13 +1,12 @@
-# 단계 1: 모델 API 설계
-
 ## 개요
 
 네모 서비스는 다양한 AI 기능을 API로 모듈화하여 제공합니다. 이 문서는 AI 모델과 연동된 각 API의 기능, 입력/출력 명세, 예시, 공통 오류 처리 방식까지 포함합니다.
 
-### [API 명세서 링크](https://docs.google.com/spreadsheets/d/1M_VFphwh0QZr7blsEwtBvqLFhf6ugvtMzaih_n2fahs/edit?usp=sharing)  
+#### [API 명세서 링크](https://docs.google.com/spreadsheets/d/1M_VFphwh0QZr7blsEwtBvqLFhf6ugvtMzaih_n2fahs/edit?usp=sharing)  
+
 ---
 
-## 1. API 목록 및 상세 설명
+### 1. API 목록 및 상세 설명
 
 ### `/groups/generate-info` – 모임 소개 자동 생성
 
@@ -51,7 +50,7 @@
 
 #### 공통 오류 처리 → 아래 참고
 
----
+--
 
 ### `/persona/generate-qna` – 성향 질문 생성
 
