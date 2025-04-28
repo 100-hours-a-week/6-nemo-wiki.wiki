@@ -200,7 +200,7 @@
 
 | 상태 코드 | 설명 | 예시 메시지 |
 |-----------|------|--------------|
-| **400 Bad Request** | 필수 입력값 누락 또는 JSON 포맷 오류 | `{ "message": "요청에 잘못된 형식이 포함되어 있거나, 필수 입력값이 누락되었습니다.", "code": "INVALID_REQUEST" }` |
+| **400 Bad Request** | 필수 입력값 누락 또는 JSON 포맷 오류 | `{ "message": "요청에 잘못된 형식이 포함되어 있거나, 필수 입력값이 누락되었습니다.", "code": "INVALID_REQUEST" }`|
 | **403 Forbidden** | 인증은 되었지만 권한 없음 | `{ "message": "이 기능에 접근할 권한이 없습니다.", "code": "FORBIDDEN" }` |
 | **429 Too Many Requests** | 요청 과다로 인한 제한 | `{ "message": "요청이 너무 많습니다. 잠시 후 다시 시도해주세요.", "code": "RATE_LIMIT_EXCEEDED" }` |
 | **500 Internal Server Error** | AI 모델 예외 처리 실패 | `{ "message": "AI 모델 응답 처리 중 문제가 발생했습니다.", "code": "MODEL_GENERATION_FAILED" }` |
