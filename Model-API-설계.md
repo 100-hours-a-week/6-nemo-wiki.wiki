@@ -112,7 +112,7 @@
 
 ---
 
-### `/search/similar-groups` – 유사 모임 검색
+### `/groups/recommendations/search` – 유사 모임 검색
 
 - 입력된 쿼리와 유사한 모임을 검색해 추천합니다.
 
@@ -145,7 +145,7 @@
 
 ---
 
-### `/search/personalized-groups` – 개인화 추천
+### `/groups/recommendations/personal` – 개인화 추천
 
 - 사용자 이력 기반으로 개인 맞춤 모임을 추천합니다.
 
