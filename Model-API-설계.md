@@ -6,7 +6,19 @@
 
 ---
 
-### 1. API 목록 및 상세 설명
+### 1. API 엔드포인트 목록
+
+| 엔드포인트 | Method | 설명 |
+|--------|------|------|
+| `/groups/information` | POST | 모임 정보 생성 (모임명/목적/카테고리/기간/커리큘럼 생성 여부 입력) |
+| `/persona/mcq` | POST | 성향 질문 생성 |
+| `/persona/keywords` | POST | 성향 질문 응답 분석 및 키워드 추출 |
+| `/groups/recommendations/search` | POST | 입력한 쿼리 기반 모임 추천 검색 |
+| `/groups/recommendations/personal` | POST | 사용자 참여 이력 기반 개인화된 모임 추천 |
+
+---
+
+### 2. API 상세 설명
 
 ### `/groups/information` – 모임 소개 자동 생성
 
