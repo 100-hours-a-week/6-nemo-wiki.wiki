@@ -94,7 +94,7 @@ LangChain과 같은 프레임워크는 LLM(거대 언어 모델)의 응답을 �
 - 체인을 도입하지 않기로 한 경우, **현재 단일 단계 모델 호출로도 서비스 요구를 충족할 수 있는 근거**와, 향후 필요 시 어떻게 확장할 수 있을지에 대한 언급.
 ---
 
-### 5. [RAG 적용 설계](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EB%8B%A8%EA%B3%84-5:-RAG-(Retrieval-Augmented-Generation)-%EC%A0%81%EC%9A%A9-%EC%84%A4%EA%B3%84)
+### 5. [RAG 적용 설계](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/RAG-(Retrieval-Augmented-Generation)-%EC%A0%81%EC%9A%A9-%EC%84%A4%EA%B3%84)
 
 **Why:** **Retrieval Augmented Generation (RAG)**은 대형 언어 모델의 한계를 보완하기 위해 외부 지식 저장소에서 관련 정보를 검색한 후, 이를 활용해 응답을 생성하는 기법이다. 모델이 최신 정보나 방대한 도메인 지식을 필요로 하는 서비스라면, RAG를 통해 모델이 미리 학습하지 않은 내용도 활용하여 더 정확하고 풍부한 답변을 제공할 수 있다. 예를 들어 제품 추천 서비스라면 최신 재고 정보나 사용자 프로필 데이터를 검색해와서 모델 응답에 반영할 수 있다. 반면 서비스 요청이 모델 내부 지식만으로 충분히 처리된다면, 복잡한 RAG 구조는 불필요할 수 있다. 
 중요한 것은 팀 서비스의 **데이터 특성과 요구에 따라 RAG의 도입이 성능이나 정확도 향상에 기여하는지 판단**하는 것이다.
