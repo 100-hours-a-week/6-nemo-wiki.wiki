@@ -56,7 +56,7 @@
 | Frontend | Ex) Next.js, TypeScript |
 | Backend | Ex) Spring Boot |
 | DevOps | Ex) GitHub Actions, Docker, Nginx, AWS EC2 |
-| AI | Ex) LLM, Pytorch, FastAPI |
+| AI | Ex) LLM, Pytorch, FastAPI, LangChain |
 
 <br>
 
