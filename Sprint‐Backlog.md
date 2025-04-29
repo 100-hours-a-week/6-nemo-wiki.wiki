@@ -19,8 +19,6 @@
 | [[공통] 피그마 회원가입 성향 추천 페이지 개편](https://github.com/100-hours-a-week/6-nemo-wiki/issues/37) | Apr 17, 2025 ~ Apr 18, 2025 | chaerheeon |
 ### 스프린트2
 
-# 네모 프로젝트 업무 정리
-
 | 이름 (업무 항목) | 기간 | 담당자 |
 |:---|:---|:---|
 | [[BE] 설계 1단계: ERD 설계](https://github.com/100-hours-a-week/6-nemo-wiki/issues/12) | Apr 14, 2025 ~ Apr 23, 2025 | kdaehun00 |
