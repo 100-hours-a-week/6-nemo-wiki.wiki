@@ -1,11 +1,23 @@
 ## 목차
 - [1. 모델 API 설계](#1-모델-API-설계)
+  - [MVP용 Gemini API](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/MVP-%EC%B5%9C%EC%A0%81%ED%99%94-%EC%A0%95%EB%A6%AC)
+
+  - [텍스트 생성 로컬 모델](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%B5%9C%EC%A0%81%ED%99%94-V2-%EC%9D%B4%EC%83%81-%EC%84%A4%EA%B3%84)
+
+  - [임베딩 로컬 모델](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%9E%84%EB%B2%A0%EB%94%A9-%EB%A1%9C%EC%BB%AC-%EB%AA%A8%EB%8D%B8)
+
 - [2. 모델 추론 성능 최적화](#2-모델-추론-성능-최적화)
 - [3. 서비스 아키텍처 모듈화](#3-서비스-아키텍처-모듈화)
+  - [V1 상세 보기 (MVP 기반 구조)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-V1-%EC%84%A4%EA%B3%84-(MVP))
+  - [V2 상세 보기 (RAG + Guardrail 구조)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-V2-%EC%84%A4%EA%B3%84)
+  - [V3 상세 보기 (최적화 + 캐싱 구조)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-V3-%EC%84%A4%EA%B3%84)
 - [4. LangChain 기반 멀티스텝 AI 구현 검토](#4-LangChain-기반-멀티스텝-AI-구현-검토)
 - [5. RAG 적용 설계](#5-RAG-적용-설계)
 - [6. MCP (모델 컨텍스트 프로토콜) 활용 설계](#6-MCP-(모델-컨텍스트-프로토콜)-활용-설계)
 - [7. 서비스 인프라 확장성과 모니터링 설계](#7-서비스-인프라-확장성과-모니터링-설계)
+  - [Version 1 (MVP)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9D%B8%ED%94%84%EB%9D%BC-%ED%99%95%EC%9E%A5%EC%84%B1%EA%B3%BC-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%84%A4%EA%B3%84-%5BV1%5D)
+  - [Version 2](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9D%B8%ED%94%84%EB%9D%BC-%ED%99%95%EC%9E%A5%EC%84%B1%EA%B3%BC-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%84%A4%EA%B3%84-%5BV2%5D)
+  - [Version 3](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9D%B8%ED%94%84%EB%9D%BC-%ED%99%95%EC%9E%A5%EC%84%B1%EA%B3%BC-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%84%A4%EA%B3%84-%5BV3%5D)
 - [8. 최종 통합 설계 및 회고](#8-최종-통합-설계-및-회고)
 
 ---
