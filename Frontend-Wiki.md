@@ -109,49 +109,42 @@
 <br />
 
 ## 사용 라이브러리
+### [선정 이유와 전략에 대한 문서 (링크)](https://www.notion.so/1d687f969ba080908f17c1f5f85e151d?pvs=4)
 
-
-### 기술 선정 설계 문서
-### https://www.notion.so/1d687f969ba080908f17c1f5f85e151d?pvs=4
   | 기술 | 버전
 -- | -- | --
-런타임 | Node | 22.14.0
-언어 | TypeScript | 5.8.3
+런타임 | Node | 22.13.0
+언어 | TypeScript | 5.7.3
 코어 | Next.js, React.js | 15.3.1, 19.0.0
-스타일링 | TailwindCSS | 4.1.4
+스타일링 | TailwindCSS, tailwind-variants | 4.1.4, 1.0.0
 아키텍처 | FSD |  
 상태관리 | Zustand | 5.0.3
-빌드 | RSBuild |  
-패키지 매니저 | YarnBerry, Pnpm |  
-인증 | Auth.js |  
-테스트 | Jest(Unit)/Playwright,Cypress(E2E) | 유닛테스트/ E2E테스트
-Mock | Postman Mock Server |  
-기타 | Zod,Shadcn,eslint,es-toolkit |  
-
-
-<!-- notionvc: 21bdc168-c6a1-4d17-88a4-717b58730aa3 -->
-
-
-
-
-| 라이브러리 | 역할 / 설명 |
-|------------|------------------|
-| 예시 라이브러리명 | 설명 작성 |
-|  |  |
-|  |  |
+빌드 | Webpack, Turbopack |  
+패키지 매니저 | Pnpm | YarnBerry
+인증 | Next-auth | 4.24.11
+테스트 | Jest(Unit)/Playwright,Cypress(E2E) | 29.7.0/ 1.52.0. 14.3.2
+애니메이션 | Framer-motion | 12.9.2
+유효성 검사 | Zod, React-hook-form | 3.24.3, 7.56.1
+디자인시스템 | Shadcn | 29.7.0
+Mocking | Postman Mock Server | v11
+기타 | eslint,es-toolkit, prettier, js-conefetti | 9.25.1, 1.36.0, 3.5.3, 0.12.0
 
 <br />
 
 ## 유저 플로우 차트
-### https://www.notion.so/2-1dd87f969ba080e78f33c1307ae986e7?pvs=4
-
+### [Draw.io 링크](https://app.diagrams.net/#G1e7nN1oqraX8T1OTXxqUEpWDqd-Y8dBZK#%7B%22pageId%22%3A%22SL2EEUvOC3-JrASh9f2n%22%7D)
+![6조 네모 유저 플로우 차트 drawio](https://github.com/user-attachments/assets/4f377969-65c6-4924-b021-9bd99e740e25)
 
 <br />
 
 ## 디자인 시스템
-- [1. 컬러 시스템](링크)
-- [2. 폰트 시스템](링크)
-- [3. 컴포넌트 구조](링크)
+### [1. 컬러 시스템]
+![컬러시스템](https://github.com/user-attachments/assets/847223de-a7d3-4c1e-a7d0-a4c8a791fef1)
+
+### [2. 폰트 시스템]
+![타이포그래피](https://github.com/user-attachments/assets/8d234ba8-8486-42ed-a34e-d00d42625697)
+
+### [3. 컴포넌트 구조](링크)
 
 <br />
 
