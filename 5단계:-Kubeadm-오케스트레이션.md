@@ -1,5 +1,4 @@
 
-
 ## 1. 개요
 
 ### 1.1. 과제 목표
@@ -21,6 +20,8 @@
 
 ## 2. Kubeadm 기반 클러스터 설계 및 오케스트레이션
 
+### 2.1. Kubeadm 도입 이유
+
 앞서 언급한 문제들을 해결하고자 현 단계에서 Kubernetes 클러스터 구성 도입을 하고자 함. 
 
 현재 서비스는 단일 서버를 넘어 다양한 마이크로서비스(Next.js, Spring Boot, DB, Redis 등)를 구성하고 있으며, 고가용성, 확장성, 그리고 무중단 배포를 요구한다.
@@ -35,7 +36,7 @@
 - GitOps 및 Helm Chart를 통한 자동화된 배포 체계 구축 가능
 - AWS EKS/GKE 대비 비용 절감
 
-## 3. 세부 워크로드 배포 전략
+### 2.2 Kubeadm 사전 시스템 준비 및 설치 (Master + Worker)
 
 | 노드 종류 | 주요 역할 | 구성 서비스 |
 | --- | --- | --- |
@@ -44,10 +45,347 @@
 | Worker Node 2 (AWS) | 인프라/DB 처리 전담 | NGINX Ingress Controller, ArgoCD, MySQL DB, Redis |
 | GCP 클러스터 | AI 서비스 처리 | FastAPI, ChromaDB |
 
-![sdfdfdsfsdfdsfd drawio](https://github.com/user-attachments/assets/be921a40-406b-4d52-b1a2-e965b889e381)
+각 워커 노드를 띄위기 위한 EC2 ubuntu 버전을 선택할때 각 버전은 22.04(jammy)만 가능 
+
+- `ami-08bfb0e99afebd8a3` → Arm 버전: kubeadm 설치/호환 복잡함
+- `ami-0008359285e486aec` → SQL Server 포함: 불필요하고 무거움
+- `ami-0d5bb3742db8fc264` → Ubuntu 24.04: 아까 실패한 원인
+
+---
+
+🔹 1. Swap 비활성화
+
+→ Kubernetes의 `kubelet`은 메모리 예측 가능한 동작을 원하기 때문에 swap이 꺼져 있어야 함. 
+
+```bash
+sudo swapoff -a. #현재 활성화된 swap 공간을 즉시 비활성화
+sudo sed -i '/ swap / s/^/#/' /etc/fstab # 재부팅해도 swap이 다시 켜지지 않도록 설정
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| ❗ 왜 필요한가? | Kubernetes의 `kubelet`은 **메모리 예측 가능한 동작**을 원하기 때문에 **swap이 꺼져 있어야 합니다.** |
+| `swapoff -a` | 현재 활성화된 swap 공간을 즉시 비활성화 |
+| `/etc/fstab` 수정 | 재부팅해도 swap이 다시 켜지지 않도록 설정 |
+
+🔹 2. **커널 모듈 로드 설정**
+
+```bash
+cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOF
+
+sudo modprobe overlay
+sudo modprobe br_netfilter
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| ❗ 왜 필요한가? | Kubernetes가 네트워크(CNI 플러그인 포함)를 제대로 관리하려면 **이 모듈들이 반드시 활성화**돼야 함 |
+| `overlay` | containerd에서 사용하는 계층형 파일 시스템 드라이버 |
+| `br_netfilter` | 브리지 네트워크 위에서도 `iptables` 필터링을 허용 |
+| `modprobe` | 해당 모듈을 커널에 즉시 로드 |
+
+🔹 3. **네트워크 sysctl 설정**
+
+```bash
+cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward = 1
+EOF
+
+sudo sysctl --system
+
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| `bridge-nf-call-iptables` | 브릿지 네트워크의 패킷도 `iptables`로 필터링 가능하게 설정 |
+| `ip_forward = 1` | IP 포워딩 허용 (Pod 간 통신, 외부 접근 필수) |
+| `sysctl --system` | 위 설정 파일들을 실제 커널 파라미터에 반영 |
+| ❗ 왜 필요한가? | Kubernetes는 Pod 간 통신, NAT 등 다양한 네트워크 처리를 하는데 이 설정들이 없으면 **CNI(예: Calico, Flannel)가 제대로 작동하지 않고, Pod 간 네트워크가 끊깁니다.** |
+
+### 2.3 containerd 설치 및 systemd 연동 (Master + Worker)
+
+🔹 1. containerd 설치
+
+```bash
+bash
+복사편집
+sudo apt update
+sudo apt install -y containerd
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| ❗ 왜 필요한가? | Kubernetes는 Pod을 실행하기 위해 컨테이너 런타임이 필요합니다. |
+| `containerd` | 쿠버네티스가 사용하는 **컨테이너 런타임** (Docker의 내부 컴포넌트에서 분리된 것) |
+
+🔹 2. containerd 기본 설정파일 생성
+
+```bash
+sudo mkdir -p /etc/containerd
+sudo containerd config default | sudo tee /etc/containerd/config.toml
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| `/etc/containerd/config.toml` | containerd의 모든 동작을 제어하는 설정파일입니다. |
+| 없으면 기본값으로 동작하지만, Kubernetes와 호환성 위해 직접 생성해줍니다. |  |
+
+---
+
+🔹 3. systemd cgroup 드라이버 설정
+
+```bash
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| ❗ 왜 필요한가? | 이 설정이 다르면 **Pod 실행 시 오류 발생 가능** (특히 고부하 시 문제 생김) |
+| `SystemdCgroup = true` | kubelet과 containerd가 **같은 방식(systemd)으로 리소스를 관리**하도록 맞추는 설정 |
+
+---
+
+🔹4. containerd 재시작 및 부팅 시 자동 실행 설정
+
+```bash
+sudo systemctl restart containerd
+sudo systemctl enable containerd
+```
+
+| 항목 | 설명 |
+| --- | --- |
+| `restart` | 변경된 설정을 반영하며 containerd 재시작 |
+| `enable` | 시스템 부팅 시 자동으로 containerd 실행되게 설정 |
+
+### 2.4. kubeadm, kubelet, kubectl 설치  (Master + Worker)
+
+---
+
+🔹1. 새로운 GPG 키 등록 (v1.28 기준)
+
+```bash
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.28/deb/Release.key | \
+sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+```
+
+🔹2. Kubernetes 저장소 추가
+
+```bash
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] \
+https://pkgs.k8s.io/core:/stable:/v1.28/deb/ /" | \
+sudo tee /etc/apt/sources.list.d/kubernetes.list
+```
+
+🔹3. 설치 및 버전 고정
+
+```bash
+sudo apt update
+sudo apt install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+```
+
+---
+
+### 2.5. 클러스터 초기화 (Master)
+
+> 이 작업은 마스터 노드 1대에서만 실행합니다.
+> 
+
+---
+
+🔹 1. `kubeadm init` 실행
+
+```bash
+sudo kubeadm init \
+  --pod-network-cidr=**10.244.0.0/16** \
+  --kubernetes-version=1.28.0
+```
+
+| 옵션 | 설명 |
+| --- | --- |
+| `--pod-network-cidr` | 네트워크 플러그인(CNI)이 사용할 Pod IP 범위.  |
+| `--kubernetes-version` | 설치할 쿠버네티스 버전 (생략해도 됨, 현재 v1.28 설치 중이므로 일치시킴) |
+
+**!! 무조건 t3.small 이상은 되어야 kubeadm 이 정상적으로 동작합니다.  (2 vCPU, 2GB RAM)**
+
+```html
+ubuntu@ip-10-20-2-203:~$ sudo kubeadm init \
+  --pod-network-cidr=192.168.0.0/16 \
+  --kubernetes-version=1.28.0
+[init] Using Kubernetes version: v1.28.0
+[preflight] Running pre-flight checks
+error execution phase preflight: [preflight] Some fatal errors occurred:
+        [ERROR NumCPU]: the number of available CPUs 1 is less than the required 2
+        [ERROR Mem]: the system RAM (957 MB) is less than the minimum 1700 MB
+[preflight] If you know what you are doing, you can make a check non-fatal with `--ignore-preflight-errors=...`
+To see the stack trace of this error execute with --v=5 or higher
+```
+
+⏳ 출력 예시 (중요)
+
+설치 완료되면 다음과 같은 메시지가 나옵니다:
+
+```
+bash
+복사편집
+Your Kubernetes control-plane has initialized successfully!
+
+To start using your cluster, you need to run the following as a regular user:
+  mkdir -p $HOME/.kube
+  sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+  sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+Then you can join any number of worker nodes by running the following on each as root:
+  **kubeadm join 10.20.2.203:6443 --token 9m368f.146dujmbdmr6ukfo \
+        --discovery-token-ca-cert-hash sha256:b84b602883851737567862146c873f0331802b463e718fe674d35bedfc131140** 
+```
+
+🔹 2. kubectl 사용 준비
+
+```bash
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
+🔹 3. Worker 조인 명령 복사
+
+🔹4. 마스터 초기화 확인
+
+```bash
+kubectl get nodes
+```
+
+→ 마스터 노드 1개가 `NotReady` 상태로 보이는데 CNI 설치 전까진 NotReady가 정상
+
+🔹5. Worker 노드에서  kubeadm 조인 
+
+```bash
+sudo kubeadm join <마스터-IP>:6443 --token <...> \
+    --discovery-token-ca-cert-hash sha256:<...>
+```
+
+—> 방화벽 설정도 확인! 
+
+| 유형 | 프로토콜 | 포트 범위 | 소스 |
+| --- | --- | --- | --- |
+| **Custom TCP** | TCP | **6443** | **프라이빗 서브넷 CIDR** (예: `10.20.0.0/16`) or **Worker 보안 그룹 ID** |
+
+> ⛔ 절대 0.0.0.0/0 열지 마세요! (K8s API는 외부로 노출되면 위험)
+> 
+
+마스터 노드에서:
+
+```
+ubuntu@ip-10-20-2-203:~$ kubectl get nodes
+NAME             STATUS   ROLES           AGE     VERSION
+ip-10-20-2-203   Ready    control-plane   5h43m   v1.28.15
+ip-10-20-2-21    Ready    <none>          5h42m   v1.28.15
+ip-10-20-2-42    Ready    <none>          5h42m   v1.28.15
+ubuntu@ip-10-20-2-203:~$ 
+
+```
+
+> 모두 STATUS=Ready면 클러스터 완성! 🎉
+> 
+
+---
+
+### 2.6: Calico 설치 (Pod 네트워크 구성)
+
+> kubeadm init 이후에 마스터 노드는 기본적으로 NotReady 상태입니다.
+> 
+> 
+> ➜ **CNI (Container Network Interface)** 플러그인을 설치해야 노드가 Ready 상태가 됩니다
+> 
+
+---
+
+```bash
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.27.0/manifests/calico.yaml
+
+kubectl get pods -n kube-system
+
+calico-kube-controllers-...
+calico-node-...
+coredns-...
+kube-proxy-...
+```
+
+> 이 명령어는 Calico의 모든 리소스를 설치합니다:
+> 
+> - Calico 컨트롤러
+> - CNI 설정
+> - `kube-system` 네임스페이스 내 데몬셋 구성
+
+---
+
+```html
+ubuntu@ip-10-20-2-203:~$ kubectl get pods -n kube-system -o wide
+NAME                                       READY   STATUS    RESTARTS   AGE     IP              NODE             NOMINATED NODE   READINESS GATES
+calico-kube-controllers-5fc7d6cf67-thlnl   1/1     Running   0          47m     192.168.183.1   ip-10-20-2-203   <none>           <none>
+calico-node-c4pw8                          0/1     Running   0          3m8s    10.20.2.21      ip-10-20-2-21    <none>           <none>
+calico-node-fkzt6                          0/1     Running   0          3m10s   10.20.2.42      ip-10-20-2-42    <none>           <none>
+calico-node-sdq7t                          0/1     Running   0          47m     10.20.2.203     ip-10-20-2-203   <none>           <none>
+coredns-5dd5756b68-hr5f9                   1/1     Running   0          60m     192.168.183.2   ip-10-20-2-203   <none>           <none>
+coredns-5dd5756b68-wfbnh                   1/1     Running   0          60m     192.168.183.3   ip-10-20-2-203   <none>           <none>
+etcd-ip-10-20-2-203                        1/1     Running   0          60m     10.20.2.203     ip-10-20-2-203   <none>           <none>
+kube-apiserver-ip-10-20-2-203              1/1     Running   0          60m     10.20.2.203     ip-10-20-2-203   <none>           <none>
+kube-controller-manager-ip-10-20-2-203     1/1     Running   0          60m     10.20.2.203     ip-10-20-2-203   <none>           <none>
+kube-proxy-2dngl                           1/1     Running   0          3m8s    10.20.2.21      ip-10-20-2-21    <none>           <none>
+kube-proxy-pt9ft                           1/1     Running   0          3m10s   10.20.2.42      ip-10-20-2-42    <none>           <none>
+kube-proxy-qnjpl                           1/1     Running   0          60m     10.20.2.203     ip-10-20-2-203   <none>           <none>
+kube-scheduler-ip-10-20-2-203              1/1     Running   0          60m     10.20.2.203     ip-10-20-2-203   <none>           <none>
+ubuntu@ip-10-20-2-203:~$ kubectl get nodes
+NAME             STATUS   ROLES           AGE     VERSION
+ip-10-20-2-203   Ready    control-plane   60m     v1.28.15
+ip-10-20-2-21    Ready    <none>          3m16s   v1.28.15
+ip-10-20-2-42    Ready    <none>          3m18s   v1.28.15
+ubuntu@ip-10-20-2-203:~$ 
+```
+
+## 3. Kubeadm 기반 클러스터 세부 설계
+
+![dfdfddfdf drawio](https://github.com/user-attachments/assets/b5704aa8-f3cf-4665-953b-2ef6f429ea35)
 
 
-### **3-1. Master Node**
+### 3-1. Bastion Host(퍼블릭)
+
+기본적으로 모든 노드들은 프라이빗 서브넷에 존재하기 때문에 ssh 접속을 하기 위해서는 Bastion Host를 통해서 접근해야합니다. 
+
+```html
+	Host bastion
+  Hostname 3.34.223.153
+  User  ubuntu
+  IdentityFile /Users/sanghyunjun/Desktop/FIles/mykey.pem
+
+  Host master
+  HostName 10.20.2.203
+  User ubuntu
+  IdentityFile /Users/sanghyunjun/Desktop/FIles/mykey.pem
+  ProxyJump bastion
+
+  # 워커 노드 1
+  Host worker-1
+  Hostname 10.20.2.21
+  User ubuntu
+  IdentityFile /Users/sanghyunjun/Desktop/FIles/mykey.pem
+  ProxyJump bastion
+
+	# 워커 노드 2
+	Host worker-2
+  Hostname 10.20.2.42
+  User ubuntu
+  IdentityFile /Users/sanghyunjun/Desktop/FIles/mykey.pem
+  ProxyJump bastion
+```
+
+### **3-2. Master Node**
 
 - **Master Node**는 Kubernetes 클러스터의 Control Plane으로서  클러스터 전반의 **상태 관리, 스케줄링, 클러스터 이벤트 조정**을 책임진다.
 - 사용자의 요청(kubectl 명령어, API 호출 등)을 처리하고, 클러스터 리소스(Pod, Service 등)를 생성, 관리, 감시하는 기능을 수행한다.
@@ -66,45 +404,248 @@
 > 그림에서 보인 것처럼 etcd, sched, c-m, c-c-m은 Master Node 내부에 있으며, API 서버를 통해 상호작용한다.
 > 
 
-### **3-2. Worker Node 1 (어플리케이션 워크로드)**
+### **3-3. Worker Node 1 (FE)**
 
 → Worker Node 1에서는 Namespace로 구분하여 Next.js와 Spring Boot를 각각 운영한다. 
 
-1. **Next.js 서비스** 
-- **Deployment**: 실제 실행되는 Pod를 정의하고 관리한다.
-- **Service**: 내부 Kubernetes 네트워크 상에서 Pod에 안정적으로 접근할 수 있도록 연결해주는 가상 IP를 제공한다.
-- **Ingress**: 외부 트래픽(HTTP/HTTPS 요청)을 Kubernetes 클러스터 내부의 특정 Service로 라우팅하는 역할을 한다.
-- `Next.js`는 **Ingress 리소스, Service, Deployment**를 모두 구성하여, **HTTPS 기반 외부 트래픽을 받아 클러스터 내부로 연결**하는 구조이다.
-- Ingress 리소스는 외부 요청을 수신하고, 적절한 Service로 트래픽을 분배한다.
+### 📄 `namespace.yaml`
 
-**2. Spring Boot 서비스**
+```yaml
+yaml
+복사편집
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: frontend
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backend
+
+```
+
+1. **Next.js 서비스** 
+
+`: Next.js`는 **Ingress 리소스, Service, Deployment**를 모두 구성하여, **HTTPS 기반 외부 트래픽을 받아 클러스터 내부로 연결**하는 구조이다.
+
+- **Deployment**: 실제 실행되는 Pod를 정의하고 관리한다.
+- → 여기서 ECR에 올라가있던 도커 이미지를가지고 온다.
+    
+    단! ECR Private 이미지인 경우에는 AWS ECR 에 접근하기 위해 인증 정보가 필요 
+    
+    ```html
+    sudo apt update
+    sudo apt install -y awscli
+    
+    ubuntu@ip-10-20-2-203:~$ aws configure
+    AWS Access Key ID [None]: --------------------
+    AWS Secret Access Key [None]: -----------------------------------
+    Default region name [None]:  ap-northeast-2
+    Default output format [None]: json
+    ubuntu@ip-10-20-2-203:~$ aws ecr get-login-password --region ap-northeast-2 | \
+    kubectl create secret docker-registry ecr-creds \
+    --docker-server=084375578827.dkr.ecr.ap-northeast-2.amazonaws.com \
+    --docker-username=AWS \
+    --docker-password="$(aws ecr get-login-password --region ap-northeast-2)" \
+    --namespace=backend
+    secret/ecr-creds created
+    ubuntu@ip-10-20-2-203:~$ kubectl get secret -n backend
+    NAME        TYPE                             DATA   AGE
+    ecr-creds   kubernetes.io/dockerconfigjson   1      4s
+    ubuntu@ip-10-20-2-203:~$ 
+    
+    aws ecr get-login-password --region ap-northeast-2 | \
+    kubectl create secret docker-registry ecr-creds \
+    --docker-server=084375578827.dkr.ecr.ap-northeast-2.amazonaws.com \
+    --docker-username=AWS \
+    --docker-password="$(aws ecr get-login-password --region ap-northeast-2)" \
+    --namespace=backend
+    ```
+    
+    - 📄 `deployment.yaml`
+        
+        ```html
+        # backend-deployment.yaml
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: next-deployment
+          namespace: frontend
+        spec:
+          replicas: 2
+          selector:         # 어떤 Pod를 관리할지 정의 (label 기준)
+            matchLabels:
+              app: next   # 아래 template의 label과 일치해야 함
+          template:          # 생성될 Pod의 템플릿 정의
+            metadata:
+              labels:
+                app: next  # Pod에 붙는 label (Service에서 이걸로 찾음)
+                
+            spec:
+              containers:
+              - name: next
+                image: 084375578827.dkr.ecr.ap-northeast-2.amazonaws.com/my-app-frontend:frontend-latest # 사용할 Docker 이미지 (ECR 주소 + 태그)
+                ports:
+                - containerPort: 3000   # 컨테이너가 노출하는 포트 (Spring Boot 기본 포트)
+              imagePullSecrets:
+                - name: ecr-creds          # 컨테이너가 노출하는 포트 (Spring Boot 기본 포트)
+        ```
+        
+- **Service**: 내부 Kubernetes 네트워크 상에서 Pod에 안정적으로 접근할 수 있도록 연결해주는 가상 IP를 제공한다.
+    - 📄 `service.yaml`
+        
+        ```html
+        # backend-service.yaml
+        apiVersion: v1
+        kind: Service
+        metadata:
+          name: next-service
+          namespace: frontend
+        spec:
+          selector:
+            app: next
+          ports:
+          - port: 80              # 클러스터 내에서 노출할 포트 (Service의 포트)
+            targetPort: 3000       # 실제 연결될 Pod 내 컨테이너 포트
+        
+        ```
+        
+- **Ingress**: 외부 트래픽(HTTP/HTTPS 요청)을 Kubernetes 클러스터 내부의 특정 Service로 라우팅하는 역할을 한다.
+    - 📄 `ingress.yaml`
+        
+        ```html
+        metadata:
+          name: frontend-ingress
+          namespace: frontend
+          annotations:
+            nginx.ingress.kubernetes.io/rewrite-target: /
+        spec:
+          ingressClassName: nginx
+          rules:
+            - http:
+                paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: next-service
+                        port:
+                          number: 3000
+        ```
+        
+
+### **3-4. Worker Node 1 (BE)**
 
 - **Deployment**: Spring Boot 어플리케이션 Pod을 정의하고 관리한다.
-- **Service**: 내부 통신용으로만 설정
-- Spring Boot는 **Ingress 리소스를 사용하지 않고**, Service를 통해서만 Pod에 접근하도록 설계되었음 → 이는 **Spring Boot 서비스가 외부에 직접 노출되지 않고**, 클러스터 내부의 다른 서비스와만 통신하기 위해 **내부 전용 서비스**로 설정되었음을 의미한다.
+    
+    → 여기서 ECR에 올라가있던 도커 이미지를가지고 온다. 
+    
+    단! ECR Private 이미지인 경우에는 AWS ECR 에 접근하기 위해 인증 정보가 필요 
+    
+    - 📄 `deployment.yaml`
+        
+        ```html
+        # backend-deployment.yaml
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: spring-deployment
+          namespace: backend
+        spec:
+          replicas: 2
+          selector:         # 어떤 Pod를 관리할지 정의 (label 기준)
+            matchLabels:
+              app: spring   # 아래 template의 label과 일치해야 함
+          template:          # 생성될 Pod의 템플릿 정의
+            metadata:
+              labels:
+                app: spring   # Pod에 붙는 label (Service에서 이걸로 찾음)  
+            spec:
+              containers:
+                - name: spring
+                  image: 084375578827.dkr.ecr.ap-northeast-2.amazonaws.com/my-app-backend:backend-latest
+                  ports:
+                    - containerPort: 8080   # 컨테이너가 노출하는 포트 (Spring Boot 기본 포트)
+              imagePullSecrets:
+                - name: ecr-creds          # 컨테이너가 노출하는 포트 (Spring Boot 기본 포트)
+        ```
+        
+- **Service**: 내부 통신용으로만 설정 (8080포트 사용)
+    - 📄 `service.yaml`
+    
+    ```html
+    # backend-service.yaml
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: spring-service
+      namespace: backend
+    spec:
+      selector:
+        app: spring 
+      ports:
+      - port: 80              # 클러스터 내에서 노출할 포트 (Service의 포트)
+        targetPort: 8080       # 실제 연결될 Pod 내 컨테이너 포트
+    ```
+    
+- **Ingress:**
+    - **SpringBoot는 ingress  리소스를 사용하지 않고**, Service를 통해서만 Pod에 접근하도록 설계되었음 → 이는 **Spring Boot 서비스가 외부에 직접 노출되지 않고**, 클러스터 내부의 다른 서비스와만 통신하기 위해 **내부 전용 서비스**로 설정되었음을 의미한다.
 
-### **3-3. Worker Node 2 (인프라 및 DB)**
+### **3-5. Worker Node 2 (NGINX Ingress Controller + NLB)**
 
-**: Worker Node 2**에는 Namespace로 구분하여 NGINX Ingress Controller, ArgoCD, Kafka 로 각각 운영된다. 
+**✅ NGINX Ingress Controller + NLB를 함께 도입한 이유** 
 
-1. **NGINX Ingress Controller**
+: Kubernetes에서는 Ingress Controller가 있어야 도메인 경로 기반 라우팅이 가능함. 즉, **도메인 또는 경로 기반으로 트래픽을 제어**하려면 Ingress Controller가 필요합니다. 대표적으로 AWS ALB Ingress Controller와 NGINX Ingress Controller가 있는데 요금적인 측면과 클러스터 내부 pod 를 활용할 수 있다는 점에서 NGNIX를 선택하게 되었습니다. 
 
-- 외부 트래픽을 수신하여 Kubernetes Ingress 리소스를 기반으로 적절한 내부 서비스로 라우팅한다.
+| **항목** | **AWS ALB Ingress Controller** | **NGINX Ingress Controller** |
+| --- | --- | --- |
+| **설치 위치** | AWS 외부 리소스(ALB) | 클러스터 내부 Pod |
+| **로드 밸런서 비용** | **ALB 1개당 요금 발생** | 단일 Ingress Controller Pod, 비용 없음 |
+| **라우팅** | Host/Path 기반 지원 (제한적 커스터마이징) | 매우 정교한 라우팅 설정 가능 |
+| **커스터마이징** | 제한적 (AWS annotation 위주) | ConfigMap, annotation, lua, custom template 등 **매우 유연** |
+| **TLS/HTTPS 설정** | ACM 기반 (관리 편리함) | 자체 인증서 적용 가능 (cert-manager 등) |
+| **복잡한 환경** | 멀티 클러스터/하이브리드 비효율 | 클러스터 내부 구조에 맞게 최적화 용이 |
+| **실행 위치** | AWS 리소스(외부) | Pod(내부), **Private 네트워크 내 보안 유지 가능** |
 - **Ingress Controller**는 Kubernetes 클러스터에서 생성된 **Ingress 리소스**를 감시(watch)하고, 해당 리소스에 맞게 트래픽 라우팅 규칙을 동적으로 설정하는 컴포넌트다.
 - 이 프로젝트에서는 **NGINX Ingress Controller**를 사용하여 외부에서 들어오는 HTTP/HTTPS 요청을 Kubernetes 클러스터 내부 Service로 적절히 전달.
 - NGINX는 단순한 웹 서버가 아니라, **Ingress 리소스를 해석해서 동적으로 리버스 프록시 역할**을 수행함.
-1. **ArgoCD** 
-- GitOps 기반 배포 자동화 도구로, Helm Chart 업데이트를 자동으로 감지하여 배포를 수행한다.
-1. **Kafka 클러스터**
     
-    Kafka Broker, Kafka Producer(Spring Boot 내부에서 작동), Kafka Consumer, Zookeeper로 구성된다
+    ```html
+    kubectl label node <워커노드2의 이름> ingress=enabled
     
-2. **DB namespace**
+    helm repo update
+      
+    helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+      --namespace ingress-nginx \
+      --create-namespace \
+      --set controller.replicaCount=1 \
+      --set controller.service.type=NodePort \
+      --set controller.nodeSelector.ingress=enabled \
+      --set controller.admissionWebhooks.enabled=false
+      
     
-    MySQL과 Redis 에 대하여 동일하게 pod로 관리 구성
+    ```
     
 
-### 3-4. MySQL (Database 구성)
+**2. 외부 트래픽 수신(NLB 역할)**
+
+클러스터 외부에서 Ingress로 접근하려면 **퍼블릭 IP가 있는 Load Balancer**가 필요합니다.
+
+AWS에서는 **NGINX Ingress Service를 NodePort로 열고**,
+
+그 위에 **Network Load Balancer (NLB)**를 올려서 트래픽을 받습니다.
+
+NLB를 쓰는 이유는:
+
+- **고정된 퍼블릭 IP를 제공**
+- **L4 수준의 빠르고 가벼운 로드 밸런싱**
+- **NodePort와 잘 연동**되며, 여러 AZ에 걸쳐도 고가용성 제공
+
+![ㄴㅇㄹㄴㄹㅇㄴㄹㄴㅇ drawio](https://github.com/user-attachments/assets/70ff6301-3229-409e-9d5b-15d4c209b63c)
+
+
+### 3-6. MySQL (Database 구성)
 
 **MySQL**은 상태 저장형(Stateful) 애플리케이션으로, Pod가 재시작되거나 다른 노드로 이동하더라도 데이터의 영속성을 유지해야 한다.
 
@@ -133,7 +674,7 @@
 > 따라서 MySQL과 같은 Database 워크로드는 Stateless 애플리케이션과 달리 반드시 PVC-PV-EBS 기반 구조를 통해 안정적인 데이터 저장과 운영이 필요하다.
 > 
 
-### 3-5. Kafka 기반 알림톡 서비스 흐름
+### 3-7. Kafka 기반 알림톡 서비스 흐름
 
 ### 🔹 Spring Boot (Kafka Producer)
 
