@@ -47,14 +47,49 @@
 | [[AI] 설계 6단계: MCP (모델 컨텍스트 프로토콜) 활용 설계](https://github.com/100-hours-a-week/6-nemo-wiki/issues/55) | Apr 27, 2025 ~ Apr 28, 2025 | r0mmmy |
 
 ### 스프린트 3
-이름 (업무 항목) | 기간 | 예상 소요 | 담당자
--- | -- | -- | --
-개발환경 최종 세팅 | 2025년 04월 28일 → 2025년 04월 29일 | 2일 | everyone
-인증 기능 구현 (회원가입/로그인) | 2025년 04월 30일 → 2025년 05월 02일 | 3일 | daniel.kim
-메인 페이지 구현 | 2025년 04월 30일 → 2025년 05월 03일 | 4일 | ray.kim
-데이터베이스 연동 | 2025년 04월 30일 → 2025년 05월 02일 | 3일 | everyone
-모임 프로필 기능 구현 | 2025년 05월 03일 → 2025년 05월 07일 | 4일 | daniel.kim, glenn.kim
-검색 기능 구현 | 2025년 05월 03일 → 2025년 05월 07일 | 4일 | sean.jun, romy.han
-상세 페이지 구현 | 2025년 05월 07일 → 2025년 05월 09일 | 3일 | lillian.rhee, ray.kim
-단위 테스트 작성 | 2025년 05월 08일 → 2025년 05월 10일 | 3일 | daniel.kim, glenn.kim
-배포 준비 | 2025년 05월 10일 → 2025년 05월 11일 | 2일 | everyone
+| 이름 (업무 항목) | 기간 | 담당자 |
+|:---|:---|:---|
+| [[CL] v1 개발 서버 구축 및 안정화 작업](https://github.com/100-hours-a-week/6-nemo-wiki/issues/102) | Apr 28, 2025 ~ May 8, 2025 | g1ennk |
+| [[BE] 모임 도메인 개발](https://github.com/100-hours-a-week/6-nemo-wiki/issues/73) | Apr 29, 2025 ~ May 3, 2025 | kdaehun00 |
+| [[FE] 프론트엔드 프로젝트 환경 설정](https://github.com/100-hours-a-week/6-nemo-wiki/issues/68) | Apr 29, 2025 ~ Apr 30, 2025 | Jinviz |
+| [[BE] 백엔드 프로젝트 환경 설정](https://github.com/100-hours-a-week/6-nemo-wiki/issues/75) | Apr 29, 2025 ~ Apr 29, 2025 | kdaehun00 |
+| [[CL] 설계 5단계: Kubeadm 테스트](https://github.com/100-hours-a-week/6-nemo-wiki/issues/67) | Apr 30, 2025 ~ May 9, 2025 | halfmoon01 |
+| [[AI] Fast API 서버 환경 세팅](https://github.com/100-hours-a-week/6-nemo-wiki/issues/65) | Apr 30, 2025 ~ May 1, 2025 | r0mmmy |
+| [[AI] 사전 세팅: Chroma DB](https://github.com/100-hours-a-week/6-nemo-wiki/issues/78) | Apr 30, 2025 ~ May 1, 2025 | chaerheeon |
+| [[AI] 기능: 태그 추출 개발](https://github.com/100-hours-a-week/6-nemo-wiki/issues/66) | Apr 30, 2025 ~ May 4, 2025 | chaerheeon |
+| [[FE] 모임 카드 컴포넌트 제작](https://github.com/100-hours-a-week/6-nemo-wiki/issues/82) | May 2, 2025 ~ May 2, 2025 | Jinviz |
+| [[AI] 모임 정보 텍스트 생성 통합](https://github.com/100-hours-a-week/6-nemo-wiki/issues/86) | May 2, 2025 ~ May 5, 2025 | r0mmmy |
+| [[AI] 모임 커리큘럼 텍스트 생성](https://github.com/100-hours-a-week/6-nemo-wiki/issues/83) | May 2, 2025 ~ May 2, 2025 | r0mmmy |
+| [[BE] User 도메인 개발](https://github.com/100-hours-a-week/6-nemo-wiki/issues/84) | May 3, 2025 ~ May 16, 2025 | kdaehun00 |
+| [[CL] 설계 6단계: Kubernetes(AWS ECS or EKS)기반 배포 자동화](https://github.com/100-hours-a-week/6-nemo-wiki/issues/52) | May 3, 2025 ~ May 11, 2025 | g1ennk |
+| [[BE] Spring Boot Actuator 추가](https://github.com/100-hours-a-week/6-nemo-wiki/issues/85) | May 3, 2025 ~ May 3, 2025 | kdaehun00 |
+| [[FE] 네비게이션 컴포넌트 구현](https://github.com/100-hours-a-week/6-nemo-wiki/issues/81) | May 3, 2025 ~ May 5, 2025 | Jinviz |
+
+### 스프린트 4
+| 이름 (업무 항목) | 기간 | 담당자 |
+|:---|:---|:---|
+| [[CL] 운영 서버 배포 환경 세팅](https://github.com/100-hours-a-week/6-nemo-wiki/issues/124) | May 11, 2025 ~ May 12, 2025 | halfmoon01 |
+| [[AI] 프롬프트 최적화 및 타 수정 사항](https://github.com/100-hours-a-week/6-nemo-wiki/issues/114) | May 12, 2025 ~ May 14, 2025 | chaerheeon, r0mmmy |
+| [[AI] 코드 주석 이모지 제거](https://github.com/100-hours-a-week/6-nemo-wiki/issues/120) | May 12, 2025 ~ May 12, 2025 | r0mmmy |
+| [[CL] v1 개발서버 CI/CD 구축](https://github.com/100-hours-a-week/6-nemo-wiki/issues/71) | May 13, 2025 ~ May 18, 2025 | g1ennk |
+| [[CL] v1 운영서버 CI/CD 구축](https://github.com/100-hours-a-week/6-nemo-wiki/issues/107) | May 15, 2025 ~ May 20, 2025 | halfmoon01 |
+| [[FE,BE] 클라이언트 리디렉션 주소가 특정 도메인으로 고정되는 문제](https://github.com/100-hours-a-week/6-nemo-fe/issues/28) | May 15, 2025 ~ May 15, 2025 | Jinviz, kdaehun00 |
+| [[AI] 기능: 모델 배포 방식 결정](https://github.com/100-hours-a-week/6-nemo-wiki/issues/106) | May 15, 2025 ~ May 22, 2025 | chaerheeon, r0mmmy |
+| [[CL] Netdata 기반 Web 공격 실시간 탐지 및 차단](https://github.com/100-hours-a-week/6-nemo-wiki/issues/137) | May 15, 2025 ~ May 15, 2025 | g1ennk |
+| [[CL] v1 운영 서버 구축 및 안정화 작업](https://github.com/100-hours-a-week/6-nemo-wiki/issues/104) | May 15, 2025 ~ May 20, 2025 | halfmoon01 |
+| [[CL] 서비스 헬스체크 엔드포인트 작성 및 통일 요청](https://github.com/100-hours-a-week/6-nemo-cloud/issues/26) | May 16, 2025 ~ May 16, 2025 |  |
+| [[FE] 나의모임, 나의일정 페이지](https://github.com/100-hours-a-week/6-nemo-wiki/issues/138) | May 18, 2025 ~ May 18, 2025 | Jinviz |
+| [[FE] TailwindCSS 유틸리티 클래스 충돌 문제](https://github.com/100-hours-a-week/6-nemo-fe/issues/33) | May 18, 2025 ~ May 18, 2025 | Jinviz |
+| [[FE] 모임 신청 기능](https://github.com/100-hours-a-week/6-nemo-wiki/issues/140) | May 18, 2025 ~ May 18, 2025 | Jinviz |
+| [[FE] AccessToken 재발급 기능](https://github.com/100-hours-a-week/6-nemo-wiki/issues/143) | May 18, 2025 ~ May 18, 2025 | Jinviz |
+| [[FE] 빌드 에러 수정](https://github.com/100-hours-a-week/6-nemo-wiki/issues/141) | May 18, 2025 ~ May 19, 2025 | Jinviz |
+| [[BE] v1.0.x QA 오류 수정](https://github.com/100-hours-a-week/6-nemo-wiki/issues/145) | May 19, 2025 ~ May 20, 2025 |  |
+| [[FE] 로그인 상태임에도 리다이렉트 되는 문제](https://github.com/100-hours-a-week/6-nemo-wiki/issues/146) | May 19, 2025 ~ May 19, 2025 | Jinviz |
+| [[FE] 일부 토스트 메세지 처리](https://github.com/100-hours-a-week/6-nemo-wiki/issues/147) | May 19, 2025 ~ May 19, 2025 | Jinviz |
+| [[FE] 로그인 페이지 리다이렉트 문제 수정](https://github.com/100-hours-a-week/6-nemo-wiki/issues/144) | May 19, 2025 ~ May 19, 2025 | Jinviz |
+| [[FE] 모임 생성 문자 수정 시 개행문자 노출](https://github.com/100-hours-a-week/6-nemo-wiki/issues/152) | May 20, 2025 ~ May 20, 2025 | Jinviz |
+| [[FE] 리패치 적용을 통한 기능 보완 및 클라이언트 사이드 에러](https://github.com/100-hours-a-week/6-nemo-wiki/issues/148) | May 20, 2025 ~ May 20, 2025 | Jinviz |
+| [[FE] 모임 신청 클릭 후 안내메세지 구현](https://github.com/100-hours-a-week/6-nemo-wiki/issues/149) | May 20, 2025 ~ May 20, 2025 | Jinviz |
+| [[AI] Chroma DB 모임 정보 받기](https://github.com/100-hours-a-week/6-nemo-wiki/issues/151) | May 21, 2025 ~ May 23, 2025 | chaerheeon |
+| [일정 상세 페이지 진입 시 클라이언트 사이드 에러](https://github.com/100-hours-a-week/6-nemo-wiki/issues/161) | May 21, 2025 ~ May 21, 2025 | Jinviz |
+| [[BE] 테크스펙 작성 및 코드 리팩토링](https://github.com/100-hours-a-week/6-nemo-wiki/issues/101) | May 9, 2025 ~ May 22, 2025 | kdaehun00 |
