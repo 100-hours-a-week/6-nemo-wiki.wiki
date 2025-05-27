@@ -230,12 +230,12 @@ CREATE TABLE schedules (
             "data": {
         	      "id": 1,
         	      "title": "일정명",
-        	      "startAt": "2025-04-25 20:00",
         	      "address": "카카오테크 부트캠프 교육장, RYON 3",
         	      "ownerName": "glenn",
-        	      
         	      "description": "API 설계에 대해 학습할 예정입니다.",
-        				    }
+        	      "startAt": "2025-04-25 20:00",
+                      "createdAt": "2025-05-05 18:07",
+        	    }
         }
         ```
         
@@ -318,11 +318,11 @@ CREATE TABLE schedules (
             "data": {
                 "id": 1,
                 "title": "일정명",
-                "startAt": "2025-04-25 20:00",
-                "address": "카카오테크 부트캠프 교육장, RYON 3",
-                "ownerName": "glenn",
-                "createdAt": "2025-05-05 18:07",
                 "description": "API 설계에 대해 학습할 예정입니다.",
+                "address": "카카오테크 부트캠프 교육장, RYAN 3",
+                "ownerName": "glenn",
+                "startAt": "2025-04-25 20:00",
+                "createdAt": "2025-05-05 18:07",
                 "group": {
                     "groupId": 2,
                     "name": "12코딩하는 스터디 모임",
@@ -385,34 +385,34 @@ CREATE TABLE schedules (
             "data": {
                 "schedules": [
                     {
-                        "id": 4,
+                        "id": 2,
                         "title": "일정명1212",
-                        "startAt": "2025-05-04 20:00",
                         "address": "카카오테크 부트캠프 교육장, RYON 3",
                         "description": "API 설계에 대해 학습할 예정입니다.!!!",
-                        "ownerName": "glenn",
                         "scheduleStatus": "RECRUITING",
-                        "currentUserCount": 1
+                        "currentUserCount": 1,
+                        "ownerName": "glenn",
+                        "startAt": "2025-05-04 20:00"
                     },
                     {
                         "id": 3,
-                        "title": "일정명",
-                        "startAt": "2025-05-25 20:00",
+                        "title": "일정명1212",
                         "address": "카카오테크 부트캠프 교육장, RYON 3",
-                        "description": "API 설계에 대해 학습할 예정입니다.",
+                        "description": "API 설계에 대해 학습할 예정입니다.!!!",
+                        "scheduleStatus": "RECRUITING",
+                        "currentUserCount": 1,
                         "ownerName": "glenn",
-                        "scheduleStatus": "CLOSED",
-                        "currentUserCount": 1
+                        "startAt": "2025-05-04 20:00"
                     },
                     {
-                        "id": 2,
-                        "title": "일정명",
-                        "startAt": "2025-04-25 20:00",
+                        "id": 4,
+                        "title": "일정명1212",
                         "address": "카카오테크 부트캠프 교육장, RYON 3",
-                        "description": "API 설계에 대해 학습할 예정입니다.",
+                        "description": "API 설계에 대해 학습할 예정입니다.!!!",
+                        "scheduleStatus": "RECRUITING",
+                        "currentUserCount": 1,
                         "ownerName": "glenn",
-                        "scheduleStatus": "CLOSED",
-                        "currentUserCount": 1
+                        "startAt": "2025-05-04 20:00"
                     }
                 ],
                 "totalPages": 1,
