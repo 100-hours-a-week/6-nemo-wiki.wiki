@@ -20,8 +20,9 @@
 ## 프로젝트 소개
 - **이름**: 네모(네가 찾는 모임)
 - **슬로건**: 가치있는 모임이 되도록 
-- **목표**: 모임 관리를 자동화하고 홍보한다. 사용자에게 맞는 모임을 매칭시켜준다.
-(서비스가 해결하고자 하는 문제 또는 목적)
+- **목표**: 
+> 1. 모임 관리를 자동화하고 홍보한다.
+> 2. 사용자에게 맞는 모임을 매칭시켜준다.
 
 <br>
 
@@ -53,10 +54,10 @@
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | Ex) Next.js, TypeScript |
-| Backend | Ex) Spring Boot |
-| DevOps | Ex) GitHub Actions, Docker, Nginx, AWS EC2 |
-| AI | Ex) LLM, Pytorch, FastAPI, LangChain |
+| Frontend |  Next.js, TypeScript |
+| Backend |  Spring Boot |
+| DevOps |  GitHub Actions, Docker, Nginx, AWS EC2 |
+| AI |  LLM, Pytorch, FastAPI, RAG |
 
 <br>
 
@@ -97,3 +98,5 @@
 ## 하위 위키 보기
 - [Frontend Wiki 바로가기](#)
 - [Backend Wiki 바로가기](#)
+- [AI Wiki 바로가기](#)
+- [Cloud Wiki 바로가기](#)
