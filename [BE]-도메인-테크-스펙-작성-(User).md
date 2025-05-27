@@ -1,3 +1,7 @@
+# User(회원) 도메인
+
+## 📝 [노션 페이지 바로가기](https://www.notion.so/User-1e1e6294970680f48970da7f7cafef2f)
+
 # **배경 (Background)**
 
 - **프로젝트 목표 (Objective):** 로그인/회원가입 기능을 구현하고 내 정보를 관리할 수 있다.
