@@ -15,7 +15,7 @@
 
 ## [v1: 단일 VM + 수동 배포](https://github.com/100-hours-a-week/6-nemo-cloud/tree/develop/v1)
 ### 1. 인프라 구성
-### 2. 배포 구조 (PM2 + Shell Script)
+### 2. [배포](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BCL%5D-v1-%EB%B0%B0%ED%8F%AC-%EB%AC%B8%EC%84%9C%ED%99%94)
 ### 3. [CI/CD (GitHub Actions)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BCL%5D-v1-CI-CD-%EB%AC%B8%EC%84%9C%ED%99%94)
 ### 4. 모니터링 (Netdata, Sentry, Discord)
 ### 5. 회고 및 개선 포인트
