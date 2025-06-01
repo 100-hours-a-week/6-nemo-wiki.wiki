@@ -1,9 +1,8 @@
-## 1. **GCP 프로젝트**
+## 1. **GCP 프로젝트 준비**
 
 ### 1.1. GCP 프로젝트 생성
 
-- 새 프로젝트 생성
-    - 프로젝트 이름: `nemo`
+- 새 프로젝트 생성 → 프로젝트 이름: `nemo`
 
 ### 1.2. IAM(팀원 권한) 세팅
 
@@ -14,7 +13,6 @@
         - 개발팀: 편집자
         
 <img width="759" alt="스크린샷 2025-04-27 오후 7 48 06" src="https://github.com/user-attachments/assets/cc9b8c61-9598-4bdd-9e25-a39f434638af" />
-
 
 
 - 💳 GCP 결제 전략: 결제 대표자 권한 중심 운영
@@ -45,6 +43,7 @@
         - 개발: `dev.nemo.ai.kr` / 34.64.223.96
 
 ## 2. **네트워크/보안 세팅**
+
 ### 2.1. VPC 및 서브넷 구조 설계
 
 1. **VPC 생성**
@@ -69,81 +68,50 @@
     
 <img width="1137" alt="스크린샷 2025-04-26 오후 10 29 09" src="https://github.com/user-attachments/assets/25a70d59-823a-4ecd-bfb9-e6bf56092079" />
 
-    
+### 2.2. 방화벽 규칙 확인 및 추가
 
-### 2.2. **방화벽 규칙 확인 및 추가**
+#### 1. 서비스별 포트 정리
 
-1. **서비스별 포트 정리**
-    
-    
-    | 포트 | 서비스 | 설명 및 역할 |
-    | --- | --- | --- |
-    | 22 | SSH | 서버 원격 접속(운영/개발 모두), 필수 |
-    | 80 | HTTP | 웹(Next.js, 프론트, 정적 웹 등) |
-    | 443 | HTTPS | 보안 웹(SSL, 운영 환경에서 필수) |
-    | 3000 | Next.js/FE | 프론트엔드 개발/운영(Next.js 기본 포트) |
-    | 8080 | Spring Boot | 백엔드(Spring Boot 기본 포트) |
-    | 8000 | FastAPI/AI | AI 서버(FastAPI, Python 등) |
-    | 3306 | MySQL | 관계형 DB (MySQL 기본 포트) |
-    | 6379 | Redis | 인메모리 DB/캐시 (Redis 기본 포트) |
-    | 5000 | ChromaDB | 벡터DB, AI 임베딩용 DB 등 |
+| 포트  | 서비스        | 설명 및 역할                                  |
+|-------|---------------|-----------------------------------------------|
+| 22    | SSH           | 서버 원격 접속 (운영/개발 모두), 필수           |
+| 80    | HTTP          | 웹 (Next.js, 프론트, 정적 웹 등)               |
+| 443   | HTTPS         | 보안 웹 (SSL, 운영 환경에서 필수)             |
+| 3000  | Next.js / FE  | 프론트엔드 개발/운영 (Next.js 기본 포트)       |
+| 8080  | Spring Boot   | 백엔드 (Spring Boot 기본 포트)                |
+| 8000  | FastAPI / AI  | AI 서버 (FastAPI, Python 등)                  |
+| 3306  | MySQL         | 관계형 DB (MySQL 기본 포트)                   |
+| 6379  | Redis         | 인메모리 DB / 캐시 (Redis 기본 포트)          |
+| 5000  | ChromaDB      | 벡터 DB, AI 임베딩용 DB 등                     |
 
-1. **VPC 네트워크 → 방화벽 → 방화벽 규칙 만들기**
-    1. **운영 서버 (prod-app)**
-        
-        
-        | 항목 | 값   |
-        | --- | --- |
-        | 이름 | nemo-vpc-allow-app |
-        | 설명 | 운영 앱 서버 포트 오픈 |
-        | 네트워크 | nemo-vpc |
-        | 우선순위 | 1000 |
-        | 트래픽 방향 | 인그레스 |
-        | 일치 시 작업 | 허용 |
-        | 대상 | 지정된 대상 태그 |
-        | 대상 태그 | prod-app |
-        | 소스 필터 | IPv4 범위 |
-        | 소스 IPv4 범위 | 0.0.0.0/0 |
-        | 프로토콜 및 포트 | TCP: 22,80,443,3000,8080,5000 |
-    2. **운영 DB 서버 (prod-db)**
-        
-        
-        | 항목 | 값 (예시) |
-        | --- | --- |
-        | 이름 | nemo-vpc-allow-db |
-        | 설명 | 운영 DB 내부 접근 허용 |
-        | 네트워크 | nemo-vpc |
-        | 우선순위 | 1000 |
-        | 트래픽 방향 | 인그레스 |
-        | 일치 시 작업 | 허용 |
-        | 대상 | 지정된 대상 태그 |
-        | 대상 태그 | prod-db |
-        | 소스 필터 | IPv4 범위 |
-        | 소스 IPv4 범위 | **10.0.1.0/24(Bastion)** |
-        | 프로토콜 및 포트 | TCP: 3306,6379,8000, 22 |
-    3. **개발 서버용**
-        
-        
-        | 항목 | 값 (예시) |
-        | --- | --- |
-        | 이름 |  `v1-nemo-vpc-allow-dev` |
-        | 설명 | 개발 인스턴스 포트 오픈 |
-        | 네트워크 | nemo-vpc |
-        | 우선순위 | 1000 |
-        | 트래픽 방향 | 인그레스 |
-        | 일치 시 작업 | 허용 |
-        | 대상 | 지정된 대상 태그 |
-        | 대상 태그 | dev |
-        | 소스 필터 | IPv4 범위 |
-        | 소스 IPv4 범위 | 0.0.0.0/0 |
-        | 프로토콜 및 포트 | TCP: 22,80,3000,8080,5000,3306,6379,8000 |
-        
-        ❓운영 DB 서버는 왜 소스 Ipv4 범위가 10.0.1.0/24 로 고정 되어있는 이유? 
-        
-        운영 DB 서버는 프라이빗 서브넷에 위치해있고, 유일한 접근 방법은 Bastion Host이므로 보안성으로 위해 접근 소스 Ip 범위 제한
-        
-<img width="1106" alt="스크린샷 2025-06-01 오후 2 09 14" src="https://github.com/user-attachments/assets/b70099dd-b905-4e36-97ee-b0062997eee8" />
+---
 
+#### 2. 방화벽 규칙 예시
+<img width="1106" alt="스크린샷 2025-06-01 오후 2 09 14 (1)" src="https://github.com/user-attachments/assets/05d958df-c225-452d-9887-cecb89b7928b" />
+
+
+| 항목             | 운영 서버                  | 운영 DB 서버                     | 개발 서버                         |
+|------------------|----------------------------|----------------------------------|-----------------------------------|
+| **이름**         | `nemo-vpc-allow-app`       | `nemo-vpc-allow-db`              | `v1-nemo-vpc-allow-dev`           |
+| **설명**         | 운영 앱 서버 포트 오픈     | 운영 DB 내부 접근 허용          | 개발 인스턴스 포트 오픈           |
+| **네트워크**     | `nemo-vpc`                 | `nemo-vpc`                       | `nemo-vpc`                        |
+| **우선순위**     | 1000                       | 1000                             | 1000                              |
+| **트래픽 방향**  | 인그레스                   | 인그레스                         | 인그레스                          |
+| **일치 시 작업** | 허용                       | 허용                             | 허용                              |
+| **대상**         | 지정된 대상 태그           | 지정된 대상 태그                 | 지정된 대상 태그                  |
+| **대상 태그**    | `prod-app`                 | `prod-db`                        | `dev`                             |
+| **소스 필터**    | IPv4 범위                  | IPv4 범위                        | IPv4 범위                         |
+| **소스 IP**      | `0.0.0.0/0`                | `10.0.1.0/24` *(Bastion)*        | `0.0.0.0/0`                       |
+| **포트/프로토콜**| `TCP: 22,80,443,3000,8080,5000` | `TCP: 3306,6379,8000,22`   | `TCP: 22,80,3000,8080,5000,3306,6379,8000` |
+
+---
+
+❓ **운영 DB 서버의 소스 IPv4 범위가 `10.0.1.0/24`로 고정된 이유는?**
+
+- 운영 DB 서버는 **프라이빗 서브넷**에 위치하며 외부에서 직접 접근할 수 없습니다.  
+- 따라서 유일한 진입점인 **Bastion Host(10.0.1.0/24 대역)**에서만 접근을 허용해야 하므로 보안을 위해 범위 제한이 필요합니다.
+
+---
 
 
 ### 2.3. Static IP 예약
@@ -165,7 +133,7 @@
     - **운영/개발 VM에 붙어 있는 Static IP는 무료**
     - **VM이 없는데 Static IP만 남아 있으면 1개당 한 달 약 4,000원씩 과금**
     - **장기 방치만 피하면 부담 없음**
-    - **Static IP 주소를 만들때 무조건 “공유”는 안함으로..**
+    - **Static IP 주소를 만들때 무조건 “공유”는 안함으로 해야합니다.**
         
         🚫 언제 **공유하지 말아야** 하는가?
         
@@ -199,13 +167,11 @@
 
 ### 3.2. Bastion Host 운영 전략
 
-✅ **도입 배경**
-
-- GCP의 보안 원칙상 **프라이빗 서브넷에 위치한 VM 인스턴스**  는 외부 IP가 없어 직접 SSH 접속 불가
-- 보안을 유지하면서도 내부 리소스에 접근할 수 있는 **"중간 관문"** 역할이 필요!
-- VPN은 장기적 대안이 될 수 있지만, 단기적으로는 **설정이 간단하고 안정성이 높은 Bastion Host**가 유리하다고 판단
-
-### ✅ **운영 목적**
+1. **도입 배경**
+    - GCP의 보안 원칙상 **프라이빗 서브넷에 위치한 VM 인스턴스**  는 외부 IP가 없어 직접 SSH 접속 불가
+    - 보안을 유지하면서도 내부 리소스에 접근할 수 있는 **"중간 관문"** 역할이 필요
+    - VPN은 장기적 대안이 될 수 있지만, 단기적으로는 인스턴스만 설정하면 된다는 간편함과 높은 안전성을 고려하여  **Bastion Host**가 유리하다고 판단하였습니다.
+2. **운영 목적**
 
 | 목적 | 설명 |
 | --- | --- |
@@ -213,58 +179,56 @@
 | 접근 제어 | 외부에서 오직 Bastion Host만 접근 허용 (방화벽 `22번 포트` 제한) |
 | 보안 강화 | 데이터베이스, 내부 서버 등의 직접적인 외부 노출 방지 |
 
-### ✅ **구성 원칙**
-
+3. **구성 원칙**
 - 위치: `퍼블릭 서브넷 (prod-public-subnet)`
 - 외부 IP: **Static IP 부여** (SSH 고정 접속 주소 확보)
 - 머신 타입: `e2-small` (저사양, 저비용으로 충분)
 - 방화벽: `22` 포트만 열고, 특정 IP 혹은 팀원만 접근 가능하도록 제한
 - 태그: `bastion` (방화벽 규칙에 활용)
 
-### ✅ **보안 고려사항**
-
+4. **보안 고려사항**
 - 반드시 SSH 공개키 기반 인증 사용 (패스워드 로그인 비활성화)
 
-❗️ 🔐 참고: 왜 Bastion에는 자동 등록되고, DB VM엔 안 되나?
+❗️ 🔐  SSH키는 왜 Bastion에는 자동 등록되고, DB VM엔 안 되나?
 
 - GCP는 **외부 IP가 있는 VM에만 자동 SSH 키 등록**을 해주지만  프라이빗 IP만 있는 VM은 **자동 키 등록 대상이 아니므로 수동 등록 필수**
-
-```html
-onurivit01@v1-bastion-host:~$ ssh-keygen -t rsa -f ~/.ssh/id_rsa -C "ubuntu"
-Generating public/private rsa key pair.
-/home/onurivit01/.ssh/id_rsa already exists.
-Overwrite (y/n)? y
-Enter passphrase (empty for no passphrase): 
-Enter same passphrase again: 
-Your identification has been saved in /home/onurivit01/.ssh/id_rsa
-Your public key has been saved in /home/onurivit01/.ssh/id_rsa.pub
-The key fingerprint is:
-SHA256:r7cb6LpYOWbpofZTyd2atOzvtr4UZfrFRNWSL5ariiw ubuntu
-The key's randomart image is:
-+---[RSA 3072]----+
-|               .=|
-|              o..|
-|              o+.|
-|             ++o.|
-|       .So .o. oo|
-|       o+oo .o.. |
-|      O..oo+...  |
-|    .BE= o*oo    |
-|   .o.===o=O*o   |
-+----[SHA256]-----+
-onurivit01@v1-bastion-host:~$ cat ~/.ssh/id_rsa.pub
-```
+    
+    ```html
+    onurivit01@v1-bastion-host:~$ ssh-keygen -t rsa -f ~/.ssh/id_rsa -C "ubuntu"
+    Generating public/private rsa key pair.
+    /home/onurivit01/.ssh/id_rsa already exists.
+    Overwrite (y/n)? y
+    Enter passphrase (empty for no passphrase): 
+    Enter same passphrase again: 
+    Your identification has been saved in /home/onurivit01/.ssh/id_rsa
+    Your public key has been saved in /home/onurivit01/.ssh/id_rsa.pub
+    The key fingerprint is:
+    SHA256:r7cb6LpYOWbpofZTyd2atOzvtr4UZfrFRNWSL5ariiw ubuntu
+    The key's randomart image is:
+    +---[RSA 3072]----+
+    |               .=|
+    |              o..|
+    |              o+.|
+    |             ++o.|
+    |       .So .o. oo|
+    |       o+oo .o.. |
+    |      O..oo+...  |
+    |    .BE= o*oo    |
+    |   .o.===o=O*o   |
+    +----[SHA256]-----+
+    onurivit01@v1-bastion-host:~$ cat ~/.ssh/id_rsa.pub
+    ```
+    
 
 ## 4. **VM 인스턴스 최초 접속 및 환경 준비**
 
 ### 4.1. 각 서비스별 버전 확인 필요
 
 - FE: `node --version` , `npm --version`
-- BE: `java -version` , Spring Boot 버전 `build.gradle` , MySQL & Redis
+- BE: `java -version` , Spring Boot 버전 `build.gradle` , MySQL
 - AI: 추후 요청
-- 초기 세팅 연습은 일단 임의로
 
-### 4.2. 최초 세팅 스크립트 (일단 개발 서버 완료 후 운영 서버 세팅 예정)
+### 4.2. 최초 세팅 스크립트
 
 1. **prod-vm (FE/BE/AI 실행 환경  + Nginx)**
     
@@ -392,9 +356,6 @@ onurivit01@v1-bastion-host:~$ cat ~/.ssh/id_rsa.pub
     ```
     
 3. **dev-vm (모든 서비스)**
-    - ~~FE: Node 22.14.0, pnpm 10.10.0~~
-    - ~~AI: Python 3.13.3, pip 25.1~~
-    - ~~BE: Java 21.0.5, MySQL 8.0.36~~
     
     ```bash
     ### 1. 시스템 패키지 업데이트
@@ -505,15 +466,7 @@ onurivit01@v1-bastion-host:~$ cat ~/.ssh/id_rsa.pub
 
 ## 5. 🌐 NGINX Reverse Proxy 구성 (`nemo.ai.kr/dev.nemo.ai.kr`)
 
-5-1. NIGNX 도입
-[Nginx 도입 이유](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BCL%5D-Nginx%EA%B0%80-%ED%95%84%EC%9A%94%ED%95%9C-%EC%9D%B4%EC%9C%A0)
-| 경로 패턴 | 서비스 | 내부 포트 | 설명 |
-| --- | --- | --- | --- |
-| `/api/`, `/auth/`, `/swagger-ui/`, `/v3/`, `/swagger-resources/` | 백엔드(Spring Boot) | `8080` | REST API 및 Swagger 문서 라우팅 |
-| `/ai/` | AI 서버(FastAPI) | `8000` | AI 서비스 라우팅 |
-| `/_next/`, `/` | 프론트엔드(Next.js SSR) | `3000` | 정적 리소스 및 SSR 처리 |
-| `/\.env` | - | - | 보안상 차단 처리 |
-| `443`, `80` | HTTPS 및 HTTP | - | SSL 인증서 관리 및 리디렉션 |
+### 5-1. [Nginx 도입 이유](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BCL%5D-Nginx%EA%B0%80-%ED%95%84%EC%9A%94%ED%95%9C-%EC%9D%B4%EC%9C%A0)
 
 ```bash
 sudo vi /etc/nginx/sites-available/default # 설정 파일 열기
@@ -626,13 +579,20 @@ server {
 }
 ```
 
+### 5-2. 세부 분기 사항
+
+| 경로 패턴 | 서비스 | 내부 포트 | 설명 |
+| --- | --- | --- | --- |
+| `/api/`, `/auth/`, `/swagger-ui/`, `/v3/`, `/swagger-resources/` | 백엔드(Spring Boot) | `8080` | REST API 및 Swagger 문서 라우팅 |
+| `/ai/` | AI 서버(FastAPI) | `8000` | AI 서비스 라우팅 |
+| `/_next/`, `/` | 프론트엔드(Next.js SSR) | `3000` | 정적 리소스 및 SSR 처리 |
+| `/\.env` | - | - | 보안상 차단 처리 |
+| `443`, `80` | HTTPS 및 HTTP | - | SSL 인증서 관리 및 리디렉션 |
 - 도메인 `nemo.ai.kr`에 접근한 클라이언트 요청을 내부 서비스로 분기
 - 백엔드(Spring Boot), AI 서비스(FastAPI), 프론트엔드(Next.js)를 각기 다른 포트에서 처리
 - Let’s Encrypt 기반 HTTPS 적용 및 SSL 인증서 관리
 
----
-
-### 🔒 보안 설정
+### 5-3. 보안 설정
 
 - `.env` 파일 접근 차단:
     
@@ -649,24 +609,20 @@ server {
     client_max_body_size 10M;
     ```
     
+- Reverse proxy 헤더 설정
+    
+    모든 `proxy_pass` 블록에 공통적으로 다음 헤더로 설정 → 클라이언트 IP와 원래 요청 정보를 내부 서버가 인식하도록 함. 
+    
+    ```
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    ```
+    
 
----
-
-### 🔁 Reverse proxy 헤더 설정
-
-모든 `proxy_pass` 블록에 공통적으로 다음 헤더로 설정 → 클라이언트 IP와 원래 요청 정보를 내부 서버가 인식하도록 함. 
-
-```
-proxy_http_version 1.1;
-proxy_set_header Host $host;
-proxy_set_header X-Real-IP $remote_addr;
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-proxy_set_header X-Forwarded-Proto $scheme;
-```
-
----
-
-### 🔐 SSL 설정 (Let’s Encrypt + Certbot)
+### 5-4.  SSL 설정 (Let’s Encrypt + Certbot)
 
 - `443` 포트에서 HTTPS 처리
 - Certbot 자동화로 관리되는 경로 사용:
@@ -678,9 +634,7 @@ include /etc/letsencrypt/options-ssl-nginx.conf;
 ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 ```
 
----
-
-### 🌐 HTTP → HTTPS 리디렉션
+### 5-5. 🌐 HTTP → HTTPS 리디렉션
 
 ```
 server {
@@ -695,10 +649,3 @@ server {
 ```
 
 ---
-
-### ✅ 예시: API 요청 흐름
-
-1. 클라이언트가 `https://dev.nemo.ai.kr/api/users`로 요청
-2. NGINX는 `location /api/` 블록에 매칭
-3. `localhost:8080`(Spring Boot)으로 요청 전달
-4. 클라이언트는 NGINX가 응답 중개한 결과를 받음
