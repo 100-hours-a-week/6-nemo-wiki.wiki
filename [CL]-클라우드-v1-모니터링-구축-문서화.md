@@ -333,8 +333,8 @@ v1은 **GCP 단일 VM 환경**에서 다음과 같은 구조로 운영되었다.
     
     ```yaml
     # Sentry
-    SENTRY_AUTH_TOKEN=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
-    SENTRY_DSN=https://e9491f4b22f508d13516420237753ec2@o4509282503426048.ingest.us.sentry.io/4509387785633792
+    SENTRY_AUTH_TOKEN=<SENTRY_AUTH_TOKEN>
+    SENTRY_DSN=<SENTRY_DSN>
     SENTRY_ENV=dev                          
     SENTRY_RELEASE=1.0.2                  
     SENTRY_SAMPLE_RATE=1.0              
