@@ -17,7 +17,7 @@
 ### 1. [인프라 구성](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BCL%5D-v1-%EC%9D%B8%ED%94%84%EB%9D%BC-%EA%B5%AC%EC%84%B1-%EB%AC%B8%EC%84%9C%ED%99%94)
 ### 2. [배포](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BCL%5D-v1-%EB%B0%B0%ED%8F%AC-%EB%AC%B8%EC%84%9C%ED%99%94)
 ### 3. [CI/CD (GitHub Actions)](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BCL%5D-v1-CI-CD-%EB%AC%B8%EC%84%9C%ED%99%94)
-### 4. 모니터링 (Netdata, Sentry, Discord)
+### 4. [모니터링](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BCL%5D-%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-v1-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EA%B5%AC%EC%B6%95-%EB%AC%B8%EC%84%9C%ED%99%94)
 ### 5. 부하테스트
 ### 6. 회고 및 개선 포인트
 
