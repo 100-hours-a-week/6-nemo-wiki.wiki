@@ -1,4 +1,6 @@
-## 목차
+<details>
+<summary><h3>목차</h3></summary>
+
 - [1. 모델 API 설계](Model-API-설계)
 - [2. 모델 추론 성능 최적화](모델-추론-성능-최적화)
   - [MVP용 Gemini API](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/MVP-%EC%B5%9C%EC%A0%81%ED%99%94-%EC%A0%95%EB%A6%AC)
@@ -24,7 +26,11 @@
   - 회고
     - [회고 - lillian](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%ED%9A%8C%EA%B3%A0-%E2%80%90-lillian) 
     - [회고 - romi](회고-romi)
----
+
+</details>
+
+***
+
 
 ### 1. [모델 API 설계](Model-API-설계)
 
