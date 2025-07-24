@@ -21,5 +21,5 @@
 
 ## 📋 문서 / Doc
 - [ERD](./Retrospect)
-- [Figma](./Retrospect)
+- [Figma](https://www.figma.com/design/M9ZoQlE43ENtqYhC1ew9BC/%ED%8C%80-6%EC%A1%B0-%EC%84%9C%EB%B9%84%EC%8A%A4%EA%B8%B0%ED%9A%8D?node-id=7223-21707&t=r40ghFPDp6ocKMaM-1)
 - [API 명세서](./Retrospect)
