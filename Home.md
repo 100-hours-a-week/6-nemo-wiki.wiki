@@ -96,7 +96,7 @@
 <br>
 
 ## 하위 위키 보기
-- [Frontend Wiki 바로가기](#)
+- [Frontend Wiki 바로가기](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/Frontend-Wiki)
 - [Backend Wiki 바로가기](#)
 - [AI Wiki 바로가기](#)
 - [Cloud Wiki 바로가기](#)
