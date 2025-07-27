@@ -41,7 +41,7 @@
 ### 3. [서비스 아키텍처 모듈화](서비스-아키텍처-모듈화)
 
 
-### 4. [LangChain 기반 멀티스텝 AI 구현 검토]([AI] LangChain 기반 멀티스텝 AI 흐름 설계)
+### 4. [LangChain 기반 멀티스텝 AI 구현 검토]([AI]-LangChain-기반-멀티스텝-AI-흐름-설계)
 
 ### 5. [RAG 적용 설계](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/RAG-(Retrieval-Augmented-Generation)-%EC%A0%81%EC%9A%A9-%EC%84%A4%EA%B3%84)
 
