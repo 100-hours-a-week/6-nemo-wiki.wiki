@@ -34,30 +34,22 @@
 
 ### 1. [모델 API 설계](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/%5BAI%5D-Model-API-%EC%84%A4%EA%B3%84)
 
----
 
 ### 2. [모델 추론 성능 최적화](모델-추론-성능-최적화)
 
----
 
 ### 3. [서비스 아키텍처 모듈화](서비스-아키텍처-모듈화)
 
----
 
 ### 4. [LangChain 기반 멀티스텝 AI 구현 검토](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/LangChain-%EA%B8%B0%EB%B0%98-%EB%A9%80%ED%8B%B0%EC%8A%A4%ED%85%9D-AI-%ED%9D%90%EB%A6%84-%EC%84%A4%EA%B3%84)
 
----
-
 ### 5. [RAG 적용 설계](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/RAG-(Retrieval-Augmented-Generation)-%EC%A0%81%EC%9A%A9-%EC%84%A4%EA%B3%84)
 
----
 
 ### 6. [MCP (모델 컨텍스트 프로토콜) 활용 설계](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/6-%EB%8B%A8%EA%B3%84:-MCP(Model-Context-Protocol)-%ED%99%9C%EC%9A%A9-%EC%84%A4%EA%B3%84)
 
----
 
 ### 7. [서비스 인프라 확장성과 모니터링 설계](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/7-%EB%8B%A8%EA%B3%84:-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%9D%B8%ED%94%84%EB%9D%BC-%ED%99%95%EC%9E%A5%EC%84%B1%EA%B3%BC-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%84%A4%EA%B3%84)
 
----
 
 ### 8. [최종 통합 설계 및 회고](https://github.com/100-hours-a-week/6-nemo-wiki/wiki/8-%EB%8B%A8%EA%B3%84:-%EC%B5%9C%EC%A2%85-%ED%86%B5%ED%95%A9-%EC%84%A4%EA%B3%84-%EB%B0%8F-%ED%9A%8C%EA%B3%A0)
